@@ -42,13 +42,13 @@ RSpec.describe "イベント詳細の操作", type: :request do
     expect(primary_buttons.map { |b| b.text.strip }).to eq [ "参加する" ]
   end
 
-  it "満席なら補欠になることを添える" do
+  it "満席なら主な操作を補欠で申し込むにし、補欠になることを添える" do
     create(:participation, event:, user: create(:user))
     log_in(user)
 
     get event_path(event)
 
-    expect(primary_buttons.map { |b| b.text.strip }).to eq [ "参加する" ]
+    expect(primary_buttons.map { |b| b.text.strip }).to eq [ "補欠で申し込む" ]
     expect(page_html.at(".event-action").text).to include "満席のため補欠で申し込みます"
   end
 
@@ -61,10 +61,11 @@ RSpec.describe "イベント詳細の操作", type: :request do
     action = page_html.at(".event-action")
     expect(action.text).to include "参加予定です"
     expect(action.css("button").map { |b| b.text.strip }).to eq [ "参加をキャンセルする" ]
+    expect(action.at("form")["data-turbo-confirm"]).to eq "参加をキャンセルしてよろしいですか?"
     expect(primary_buttons).to be_empty
   end
 
-  it "補欠には順番とキャンセルだけを出す" do
+  it "補欠には順番と補欠のキャンセルだけを出す" do
     create(:participation, event:, user: create(:user))
     create(:participation, event:, user:, waitlisted: true)
     log_in(user)
@@ -73,7 +74,8 @@ RSpec.describe "イベント詳細の操作", type: :request do
 
     action = page_html.at(".event-action")
     expect(action.text).to include "補欠の1番目です"
-    expect(action.css("button").map { |b| b.text.strip }).to eq [ "参加をキャンセルする" ]
+    expect(action.css("button").map { |b| b.text.strip }).to eq [ "補欠をキャンセルする" ]
+    expect(action.at("form")["data-turbo-confirm"]).to eq "補欠をキャンセルしてよろしいですか?"
   end
 
   it "終了と中止では参加の操作を出さない" do

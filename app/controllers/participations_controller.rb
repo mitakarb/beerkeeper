@@ -21,7 +21,7 @@ class ParticipationsController < ApplicationController
     participation = current_user&.participations&.find_by(id: params[:id], event:)
 
     if !event.ended? && participation&.destroy
-      flash[:success] = "参加をキャンセルしました"
+      flash[:success] = "#{participation.waitlisted? ? "補欠" : "参加"}をキャンセルしました"
     else
       flash[:alert] = "参加をキャンセルできませんでした"
     end

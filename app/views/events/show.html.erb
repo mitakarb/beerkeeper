@@ -69,7 +69,7 @@
       <% if @event.full? %>
         <p class="event-action__note">満席のため補欠で申し込みます</p>
       <% end %>
-      <%= button_to "参加する", event_participations_path(@event), class: "btn btn-primary btn-lg", form_class: "event-action__form" %>
+      <%= button_to @event.full? ? "補欠で申し込む" : "参加する", event_participations_path(@event), class: "btn btn-primary btn-lg", form_class: "event-action__form" %>
     <% elsif (participation = current_user.participations.find_by(event: @event)) %>
       <p class="event-action__note">
         <% if participation.waitlisted? %>
@@ -78,7 +78,8 @@
           参加予定です
         <% end %>
       </p>
-      <%= button_to "参加をキャンセルする", event_participation_path(@event, participation), method: :delete, class: "btn btn-outline-secondary", form_class: "event-action__form", form: { data: { turbo_confirm: "参加をキャンセルしてよろしいですか?" } } %>
+      <% cancel_target = participation.waitlisted? ? "補欠" : "参加" %>
+      <%= button_to "#{cancel_target}をキャンセルする", event_participation_path(@event, participation), method: :delete, class: "btn btn-outline-secondary", form_class: "event-action__form", form: { data: { turbo_confirm: "#{cancel_target}をキャンセルしてよろしいですか?" } } %>
     <% end %>
   </div>
 <% end %>

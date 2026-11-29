@@ -34,6 +34,16 @@ RSpec.describe "Participations", type: :request do
       expect(flash[:success]).to eq('参加をキャンセルしました')
     end
 
+    it '補欠をキャンセルすると補欠をキャンセルしたと伝える' do
+      create(:participation, event:, user: other_user)
+      participation = create(:participation, event:, user:, waitlisted: true)
+      log_in(user)
+
+      delete event_participation_path(event, participation)
+
+      expect(flash[:success]).to eq('補欠をキャンセルしました')
+    end
+
     it '同じイベントに2回参加しても参加は1件のまま' do
       log_in(user)
       post event_participations_path(roomy_event)
