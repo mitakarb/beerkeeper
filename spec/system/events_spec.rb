@@ -27,7 +27,7 @@ RSpec.describe "events", type: :system, js: true do
 
     visit "/events/#{event.id}"
     fill_in "中止理由", with: "台風のため"
-    accept_confirm { click_on "イベント中止" }
+    accept_confirm { click_on "このイベントを中止する" }
     expect(page).to have_text("イベントを中止しました")
 
     visit "/events/#{event.id}"

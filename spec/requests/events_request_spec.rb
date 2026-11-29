@@ -135,7 +135,7 @@ RSpec.describe "Events", type: :request do
       get event_path(event)
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include('イベント中止')
+      expect(response.body).to include('このイベントを中止する')
       expect(response.body).to include(event_cancellations_path(event))
     end
 
@@ -145,7 +145,7 @@ RSpec.describe "Events", type: :request do
       get event_path(event)
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).not_to include('イベント中止')
+      expect(response.body).not_to include('このイベントを中止する')
       expect(response.body).not_to include(event_cancellations_path(event))
     end
 

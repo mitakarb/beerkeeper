@@ -101,6 +101,16 @@ RSpec.describe "イベント詳細の操作", type: :request do
     expect(primary_buttons.map { |b| b.text.strip }).to eq [ "参加する" ]
   end
 
+  it "中止のボタンと確認で、何が起きるかを伝える" do
+    log_in(organizer)
+
+    get event_path(event)
+
+    form = page_html.at("section.organizer-actions form")
+    expect(form.at("input[type=submit]")["value"]).to eq "このイベントを中止する"
+    expect(form["data-turbo-confirm"]).to eq "『#{event.name}』を中止して参加者に知らせます。よろしいですか?"
+  end
+
   it "参加者リストを見出しにする" do
     create(:participation, event:, user:)
 

@@ -128,12 +128,12 @@
       <%= link_to "このイベントをもとに作成", new_event_path(source_id: @event.id), class: "btn btn-outline-secondary" %>
     </div>
     <% unless @event.cancelled? || @event.ended? %>
-      <%= form_with url: event_cancellations_path(@event), scope: :cancellation, class: "organizer-actions__danger", data: { turbo_confirm: "本当に中止にしてよろしいですか?" } do |f| %>
+      <%= form_with url: event_cancellations_path(@event), scope: :cancellation, class: "organizer-actions__danger", data: { turbo_confirm: "『#{@event.name}』を中止して参加者に知らせます。よろしいですか?" } do |f| %>
         <h3>イベントを中止する</h3>
         <p>中止すると参加者に知らせます。取り消せません。</p>
         <%= f.label :reason, "中止理由（任意）", class: "form-label" %>
         <%= f.text_field :reason, class: "form-control mb-3" %>
-        <%= f.submit "イベント中止", class: "btn btn-outline-danger" %>
+        <%= f.submit "このイベントを中止する", class: "btn btn-outline-danger" %>
       <% end %>
     <% end %>
   </section>
