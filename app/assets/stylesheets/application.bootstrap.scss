@@ -235,6 +235,12 @@ $alert-border-radius: $border-radius;
   font-size: $h3-font-size;
 }
 
+.subsection-heading {
+  margin-top: 1.5rem;
+  margin-bottom: .5rem;
+  font-size: $font-size-lg;
+}
+
 .event-list {
   display: flex;
   flex-direction: column;

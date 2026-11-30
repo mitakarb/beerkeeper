@@ -121,11 +121,21 @@ RSpec.describe "Users", type: :request do
       expect(response.body).to include('自分の主催')
     end
 
+    it '見出しを開催予定と過去に分け、その下に参加と主催の一覧を並べる' do
+      get user_path
+
+      headings = Nokogiri::HTML(response.body).css('main h2, main h3').map { |h| [ h.name, h.text.strip ] }
+      expect(headings).to eq [
+        [ 'h2', '開催予定' ], [ 'h3', '参加するイベント' ], [ 'h3', '主催するイベント' ],
+        [ 'h2', '過去' ], [ 'h3', '参加したイベント' ], [ 'h3', '主催したイベント' ]
+      ]
+    end
+
     def section(title)
       body = response.body
       start = body.index(title)
       rest = body[(start + title.length)..]
-      stop = rest.index('<h2') || rest.length
+      stop = rest.index(/<h[23]/) || rest.length
       rest[0...stop]
     end
 
@@ -139,7 +149,7 @@ RSpec.describe "Users", type: :request do
 
       get user_path
 
-      expect(section('参加予定のイベント')).not_to include('中止の会', '終わった会', '他人の会')
+      expect(section('参加するイベント')).not_to include('中止の会', '終わった会', '他人の会')
       expect(section('主催するイベント')).not_to include('終わった会', '他人の会')
     end
 
@@ -225,7 +235,7 @@ RSpec.describe "Users", type: :request do
 
       get user_path
 
-      upcoming = section('参加予定のイベント')
+      upcoming = section('参加するイベント')
       expect(upcoming).to include('中止になった会')
       expect(upcoming).to match(/>\s*中止\s*</)
     end
