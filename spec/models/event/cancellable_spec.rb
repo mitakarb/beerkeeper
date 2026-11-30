@@ -20,6 +20,10 @@ RSpec.describe Event::Cancellable, type: :model do
       expect { event.cancel }.to change(event, :cancelled?).to(true)
     end
 
+    it 'does not cancel with a reason longer than 200 characters' do
+      expect { event.cancel('a' * 201) }.not_to change(Event::Cancellation, :count)
+    end
+
     it 'can receive a reason' do
       reason = 'Weather is bad'
       cancellation = event.cancel(reason)

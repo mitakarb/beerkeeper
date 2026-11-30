@@ -1,4 +1,6 @@
 class Event::Cancellation < ApplicationRecord
+  REASON_LIMIT: Integer
+
   private
 
   def notify_participants: () -> void

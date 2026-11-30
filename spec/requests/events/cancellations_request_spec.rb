@@ -21,6 +21,32 @@ RSpec.describe "Event::Cancellation", type: :request do
       expect(event.reload.cancellation.reason).to eq '台風のため'
     end
 
+    it '中止するとイベントの詳細に戻る' do
+      post event_cancellations_path(event.id), params: { cancellation: { reason: '台風のため' } }
+
+      aggregate_failures do
+        expect(response).to redirect_to(event_path(event))
+        expect(flash[:notice]).to eq 'イベントを中止しました'
+      end
+    end
+
+    it '200文字までの中止理由で中止できる' do
+      post event_cancellations_path(event.id), params: { cancellation: { reason: 'あ' * 200 } }
+
+      expect(event.reload).to be_cancelled
+    end
+
+    it '201文字の中止理由では中止せず、詳細画面に理由を出す' do
+      expect do
+        post event_cancellations_path(event.id), params: { cancellation: { reason: 'あ' * 201 } }
+      end.not_to change(Event::Cancellation, :count)
+
+      aggregate_failures do
+        expect(response).to redirect_to(event_path(event))
+        expect(flash[:alert]).to eq '中止理由は200文字までにしてください'
+      end
+    end
+
     it '主催者以外のログインユーザーは中止できない' do
       other = create(:user)
       log_in(other)
@@ -113,6 +139,17 @@ RSpec.describe "Event::Cancellation", type: :request do
       get event_path(event)
 
       expect(response.body).to include('name="cancellation[reason]"')
+    end
+
+    it '中止理由の欄に上限と載る先の補足を付ける' do
+      get event_path(event)
+
+      field = Nokogiri::HTML(response.body).at_css('input[name="cancellation[reason]"]')
+      hint = Nokogiri::HTML(response.body).at_css("##{field['aria-describedby']}")
+      aggregate_failures do
+        expect(field['maxlength']).to eq '200'
+        expect(hint&.text).to eq '参加者への DM と、この画面に載ります'
+      end
     end
   end
 end

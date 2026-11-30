@@ -132,7 +132,8 @@
         <h3>イベントを中止する</h3>
         <p>中止すると参加者に知らせます。取り消せません。</p>
         <%= f.label :reason, "中止理由（任意）", class: "form-label" %>
-        <%= f.text_field :reason, class: "form-control mb-3" %>
+        <%= f.text_field :reason, class: "form-control", maxlength: Event::Cancellation::REASON_LIMIT, aria: { describedby: "cancellation_reason_hint" } %>
+        <p class="form-hint mb-3" id="cancellation_reason_hint">参加者への DM と、この画面に載ります</p>
         <%= f.submit "このイベントを中止する", class: "btn btn-outline-danger" %>
       <% end %>
     <% end %>
