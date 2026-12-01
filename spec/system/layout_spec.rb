@@ -19,6 +19,7 @@ RSpec.describe 'Layout', type: :system, js: true do
   screens = {
     'イベント一覧' => [ nil, -> { root_path } ],
     'イベント一覧（参加者）' => [ :participant, -> { root_path } ],
+    'イベント一覧（主催者）' => [ :organizer, -> { root_path } ],
     'イベント詳細（未ログイン）' => [ nil, -> { event_path(event) } ],
     'イベント詳細（参加者）' => [ :participant, -> { event_path(event) } ],
     'イベント詳細（主催者）' => [ :organizer, -> { event_path(event) } ],
@@ -61,6 +62,18 @@ RSpec.describe 'Layout', type: :system, js: true do
         visit user_path
 
         expect(page).to have_css('.event-row .seat-status', text: '開催中')
+        expect(horizontal_overflow).to be <= 0
+        expect(small_tap_targets).to eq([])
+      end
+    end
+
+    [ 375, 1280 ].each do |width|
+      it "主催して参加もしている一覧は #{width}px で横スクロールが出ない" do
+        log_in_as(organizer)
+        resize_viewport(width)
+        visit root_path
+
+        expect(page).to have_css('.event-item .event-item__mine', text: '主催')
         expect(horizontal_overflow).to be <= 0
         expect(small_tap_targets).to eq([])
       end

@@ -9,7 +9,7 @@
 <section aria-labelledby="upcoming-heading">
   <h2 id="upcoming-heading" class="section-heading">開催予定</h2>
   <% if @upcoming_events.any? %>
-    <%= render "list", events: @upcoming_events, participation_states: @participation_states %>
+    <%= render "list", events: @upcoming_events, participation_states: @participation_states, organizer_marks: true %>
   <% else %>
     <p class="text-body-secondary">開催予定のイベントはありません。</p>
   <% end %>

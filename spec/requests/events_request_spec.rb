@@ -117,6 +117,42 @@ RSpec.describe "Events", type: :request do
         expect(card_status(past_event)).to be_nil
       end
 
+      describe '主催の印' do
+        def card_marks(event)
+          Nokogiri::HTML(response.body).css(%(a.event-item[href="#{event_path(event)}"] .event-item__mine)).map { _1.text.strip }
+        end
+
+        it '自分が主催する開催予定のイベントに出し、他人のイベントには出さない' do
+          mine = create(:event, organizer: user, start_at: Time.zone.local(2099, 5, 1, 19), end_at: Time.zone.local(2099, 5, 1, 21))
+
+          get events_path
+
+          expect(card_marks(mine)).to eq [ '主催' ]
+          expect(card_marks(other_event)).to eq []
+        end
+
+        it '主催して参加もしていれば両方出す' do
+          mine = create(:event, organizer: user, start_at: Time.zone.local(2099, 5, 1, 19), end_at: Time.zone.local(2099, 5, 1, 21))
+          create(:participation, event: mine, user:)
+
+          get events_path
+
+          expect(card_marks(mine)).to eq %w[主催 参加予定]
+        end
+
+        it '終了したイベントと未ログインでは出さない' do
+          ended = create(:event, organizer: user, start_at: Time.zone.local(2020, 5, 1, 19), end_at: Time.zone.local(2020, 5, 1, 21))
+          create(:event, organizer: user, start_at: Time.zone.local(2099, 5, 1, 19), end_at: Time.zone.local(2099, 5, 1, 21))
+
+          get events_path
+          expect(card_marks(ended)).to eq []
+
+          delete session_path(user)
+          get events_path
+          expect(response.body).not_to include('>主催<')
+        end
+      end
+
       it '未ログインのときは出さない' do
         delete session_path(user)
 
