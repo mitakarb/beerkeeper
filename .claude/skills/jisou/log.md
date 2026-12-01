@@ -57,6 +57,7 @@
 - 手元の test DB では `spec/requests/events_request_spec.rb` の一覧の3件（:14, :27, :67）が main でも落ちる（2026-11-21 時点。CI は緑）。シードの過去のイベントで最近の5件から押し出されるためとみられる
 - 別の issue を wip ブランチで並行するときは、同じブランチに意味単位でコミットして後で cherry-pick する。`git checkout <branch> -- .` で持ち出すのは auto mode に拒否される
 - `content_for` の値を `join` すると二重にエスケープされる。`safe_join` を使う
+- `rspec -e '日本語'` も同じく、`LANG=C.UTF-8` が無いと rspec の読み込みで `Encoding::CompatibilityError` になる
 - `bin/rails runner '...'` に日本語を直接書くと、ロケールが POSIX のクラウドでは文字列が BINARY になり `Encoding::CompatibilityError` で落ちる。`LANG=C.UTF-8` を付ける
 - 一覧の部分テンプレート（`events/_list`）のイベント名は既定で h3。h1 の直下に並べる画面では `heading: :h2` を渡す（#169）
 - 終了したイベントは `cancel` が何もしない（#173）。過去の中止イベントが要る spec は `travel_to(event.start_at - 1.day) { event.cancel }` で作る
@@ -105,3 +106,5 @@
 - 中止理由は 200 文字まで（`Event::Cancellation::REASON_LIMIT`、#199）。超えたら中止せず詳細で alert。alert は文字数だと決め打ちなので、検証を足したら `errors.full_messages` にする。中止後は詳細に戻す。既存の 200 文字超の理由はそのまま
 - 戻るリンクは「イベント一覧へ戻る」、ロゴの代替テキストは「Beerkeeper イベント一覧へ」（#200）
 - マイページは h2「開催予定」「過去」の下に h3 で参加・主催の一覧（#201）。spec の `section` は次の h2/h3 で区切る
+- イベント名は 100 文字、開催場所は 200 文字まで（`Event::NAME_LIMIT`・`LOCATION_LIMIT`、#206）。検証だけで DB の制約は無い。上限を超える既存のイベントは、編集・もとにした作成で直すまで保存できない。ユーザー名には上限が無い。欄の補足とエラーは `field_error_attributes(..., hint_id:)` で両方 `aria-describedby` に入る
+- 一覧の開催予定で、自分が主催するイベントに「主催」の印を出す（#207）。参加予定・補欠と同じ見た目。過去の行と `/events/past` には出さない
