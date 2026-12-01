@@ -4,7 +4,8 @@
   <% end %>
   <div class="form-group">
     <%= form.label :name, class: "form-label" do %>イベント名 <span class="field-tag">必須</span><% end %>
-    <%= form.text_field :name, class: "form-control", required: true, **field_error_attributes(@event, :name) %>
+    <%= form.text_field :name, class: "form-control", required: true, maxlength: Event::NAME_LIMIT, **field_error_attributes(@event, :name, hint_id: "event_name_hint") %>
+    <p class="form-hint" id="event_name_hint"><%= Event::NAME_LIMIT %>文字まで</p>
     <%= field_error(@event, :name) %>
   </div>
 
@@ -45,7 +46,8 @@
 
   <div class="form-group">
     <%= form.label :location, class: "form-label" do %>開催場所 <span class="field-tag field-tag--optional">任意</span><% end %>
-    <%= form.text_field :location, class: "form-control", **field_error_attributes(@event, :location) %>
+    <%= form.text_field :location, class: "form-control", maxlength: Event::LOCATION_LIMIT, **field_error_attributes(@event, :location, hint_id: "event_location_hint") %>
+    <p class="form-hint" id="event_location_hint"><%= Event::LOCATION_LIMIT %>文字まで</p>
     <%= field_error(@event, :location) %>
   </div>
 

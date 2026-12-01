@@ -49,10 +49,12 @@ module EventsHelper
     "#{record.model_name.param_key}_#{attribute}_error"
   end
 
-  def field_error_attributes(record, attribute)
-    return {} if record.errors[attribute].empty?
+  def field_error_attributes(record, attribute, hint_id: nil)
+    error_id = field_error_id(record, attribute) if record.errors[attribute].any?
+    describedby = [ hint_id, error_id ].compact.join(" ").presence
+    return {} unless describedby
 
-    { aria: { invalid: true, describedby: field_error_id(record, attribute) } }
+    { aria: { invalid: (true if error_id), describedby: }.compact }
   end
 
   def field_error(record, attribute)

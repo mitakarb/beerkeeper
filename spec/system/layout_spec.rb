@@ -70,9 +70,9 @@ RSpec.describe 'Layout', type: :system, js: true do
   context '長い URL や英数字を入れたイベント' do
     let(:url) { "https://example.com/#{'a' * 120}" }
     let!(:long_event) do
-      create(:event, organizer:, name: 'x' * 120, location: url, description: url, participant_notice: url)
+      create(:event, organizer:, name: 'x' * Event::NAME_LIMIT, location: url, description: url, participant_notice: url)
     end
-    let!(:cancelled_event) { create(:event, organizer:, name: 'y' * 120, location: url) }
+    let!(:cancelled_event) { create(:event, organizer:, name: 'y' * Event::NAME_LIMIT, location: url) }
 
     before do
       create(:participation, event: long_event, user: participant)

@@ -64,11 +64,41 @@ RSpec.describe "イベントのフォーム", type: :request do
     expect(response).to have_http_status(:unprocessable_content)
     field = form_html.at("#event_name")
     expect(field["aria-invalid"]).to eq "true"
-    error = form_html.at("##{field['aria-describedby']}")
+    error = form_html.at("##{field['aria-describedby'].split.last}")
     expect(error.text.squish).to eq "イベント名を入力してください"
     expect(field.parent.css(".field-error").map { |e| e["id"] }).to eq [ error["id"] ]
     expect(form_html.at("#event_location")["value"]).to eq "三鷹"
     expect(form_html.at("#event_start_at_time")["value"]).to eq "18:30"
+  end
+
+  it "イベント名と開催場所に上限を付け、補足を欄に結びつける" do
+    get new_event_path
+
+    { "event_name" => [ "100", "100文字まで" ], "event_location" => [ "200", "200文字まで" ] }.each do |id, (limit, hint)|
+      field = form_html.at("##{id}")
+      expect(field["maxlength"]).to eq limit
+      expect(form_html.at("##{field['aria-describedby']}").text).to include hint
+    end
+  end
+
+  it "上限を超えたら保存せず、欄の下にエラーと補足を出して入力を残す" do
+    long_name = "あ" * 101
+    long_location = "い" * 201
+
+    expect {
+      post events_path, params: { event: valid_params(name: long_name, location: long_location) }
+    }.not_to change(Event, :count)
+
+    expect(response).to have_http_status(:unprocessable_content)
+    { "event_name" => [ long_name, "イベント名は100文字以内で入力してください" ],
+      "event_location" => [ long_location, "開催場所は200文字以内で入力してください" ] }.each do |id, (value, message)|
+      field = form_html.at("##{id}")
+      expect(field["value"]).to eq value
+      expect(field["aria-invalid"]).to eq "true"
+      described = field["aria-describedby"].split.map { |ref| form_html.at("##{ref}").text.squish }
+      expect(described).to include message
+      expect(described.size).to eq 2
+    end
   end
 
   it "開始日時が空なら開始の欄の近くにエラーを出す" do

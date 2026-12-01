@@ -1,6 +1,8 @@
 class Event < ApplicationRecord
   SCHEDULE_ATTRIBUTES = %w[start_at end_at location].freeze
   COPIED_ATTRIBUTES = %w[name location max_size budget description participant_notice].freeze
+  NAME_LIMIT = 100
+  LOCATION_LIMIT = 200
 
   attr_accessor :start_at_date, :start_at_time, :end_at_date, :end_at_time
 
@@ -16,7 +18,8 @@ class Event < ApplicationRecord
 
   validates :start_at, presence: true
   validates :end_at, presence: true
-  validates :name, presence: true
+  validates :name, presence: true, length: { maximum: NAME_LIMIT }
+  validates :location, length: { maximum: LOCATION_LIMIT }
   validates :max_size, numericality: { only_integer: true, greater_than_or_equal_to: 1 }, allow_nil: true
   validate :end_at_after_start_at
 

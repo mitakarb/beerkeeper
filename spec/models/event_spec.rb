@@ -18,6 +18,22 @@ RSpec.describe Event, type: :model do
       end
     end
 
+    describe '文字数の上限' do
+      it 'イベント名は 100 文字まで' do
+        expect(FactoryBot.build(:event, name: 'あ' * 100)).to be_valid
+        event = FactoryBot.build(:event, name: 'あ' * 101)
+        expect(event).to be_invalid
+        expect(event.errors.full_messages_for(:name)).to eq [ 'イベント名は100文字以内で入力してください' ]
+      end
+
+      it '開催場所は 200 文字まで' do
+        expect(FactoryBot.build(:event, location: 'あ' * 200)).to be_valid
+        event = FactoryBot.build(:event, location: 'あ' * 201)
+        expect(event).to be_invalid
+        expect(event.errors.full_messages_for(:location)).to eq [ '開催場所は200文字以内で入力してください' ]
+      end
+    end
+
     describe 'start_at and end_at' do
       context 'start_atがend_atより前の場合' do
         let(:event) { FactoryBot.build(:event, start_at: Time.current, end_at: Time.current + 1.hour) }
