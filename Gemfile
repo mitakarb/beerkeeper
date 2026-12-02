@@ -16,7 +16,7 @@ gem "propshaft"
 gem "puma", "~> 8.0"
 gem "falcon"
 gem "rails-i18n"
-gem "redis", "~> 6.0"
+gem "redis", "~> 6.1"
 gem "stimulus-rails"
 gem "turbo-rails"
 gem "tzinfo-data", platforms: %i[ windows jruby ]
