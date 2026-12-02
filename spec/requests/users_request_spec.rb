@@ -24,6 +24,16 @@ RSpec.describe "Users", type: :request do
       expect(form.text + form.css('input').map { |i| i['value'] }.join).not_to match(/Name|Update/)
       expect(form.at('#user_name')['autocomplete']).to eq 'nickname'
     end
+
+    it '名前の欄に上限と補足を付け、補足を欄に結びつける' do
+      get edit_user_path
+
+      html = Nokogiri::HTML(response.body)
+      field = html.at('#user_name')
+      expect(field['maxlength']).to eq User::NAME_LIMIT.to_s
+      hint = html.at("##{field['aria-describedby']}")
+      expect(hint.text).to include("#{User::NAME_LIMIT}文字まで", 'イベントの参加者リストに出ます')
+    end
   end
 
   describe 'PATCH /user' do
@@ -42,6 +52,27 @@ RSpec.describe "Users", type: :request do
       html = Nokogiri::HTML(response.body)
       expect(html.at('#user_name')['aria-invalid']).to eq 'true'
       expect(html.at('#user_name_error').text).to eq '名前を入力してください'
+    end
+
+    it '上限を超える名前は保存せず、欄の下にエラーを出して入力を残す' do
+      long_name = 'あ' * (User::NAME_LIMIT + 1)
+      patch user_path, params: { user: { name: long_name } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(user.reload.name).to eq '前の名前'
+      html = Nokogiri::HTML(response.body)
+      field = html.at('#user_name')
+      expect(field['value']).to eq long_name
+      expect(field['aria-invalid']).to eq 'true'
+      expect(field['aria-describedby'].split).to include('user_name_hint', 'user_name_error')
+      expect(html.at('#user_name_error').text).to eq "名前は#{User::NAME_LIMIT}文字以内で入力してください"
+    end
+
+    it "#{User::NAME_LIMIT} 文字の名前なら保存できる" do
+      patch user_path, params: { user: { name: 'あ' * User::NAME_LIMIT } }
+
+      expect(response).to redirect_to(user_path)
+      expect(user.reload.name).to eq 'あ' * User::NAME_LIMIT
     end
 
     it 'Discord のアカウントは変えられない' do

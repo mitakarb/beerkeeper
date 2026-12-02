@@ -1,4 +1,6 @@
 class User < ApplicationRecord
+  NAME_LIMIT: Integer
+
   def self.sign_in_with_discord: (Hash[String, String?] profile) -> User
   def avatar_url: () -> String?
   def participatable?: (Event event) -> bool

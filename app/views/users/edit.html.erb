@@ -4,8 +4,8 @@
 <%= form_with model: @user, url: user_path, class: "event-form" do |form| %>
   <div class="form-group">
     <%= form.label :name, class: "form-label" do %>名前 <span class="field-tag">必須</span><% end %>
-    <%= form.text_field :name, class: "form-control", required: true, autocomplete: "nickname", **field_error_attributes(@user, :name) %>
-    <p class="form-hint">イベントの参加者リストに出ます</p>
+    <%= form.text_field :name, class: "form-control", required: true, autocomplete: "nickname", maxlength: User::NAME_LIMIT, **field_error_attributes(@user, :name, hint_id: "user_name_hint") %>
+    <p class="form-hint" id="user_name_hint"><%= User::NAME_LIMIT %>文字まで。イベントの参加者リストに出ます</p>
     <%= field_error(@user, :name) %>
   </div>
 
