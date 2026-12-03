@@ -23,6 +23,7 @@ class Event < ApplicationRecord
   private
 
   def notify_schedule_change: () -> void
+  def notify_participant_notice_change: () -> void
   def overbook?: () -> bool
   def end_at_after_start_at: () -> void
 end

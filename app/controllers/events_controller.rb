@@ -121,10 +121,16 @@ class EventsController < ApplicationController
     end
 
     def update_notice
-      notified = @event.participations.count
-      return "イベントを更新しました" unless notified.positive? && @event.saved_changes.keys.intersect?(Event::SCHEDULE_ATTRIBUTES)
+      targets = []
+      if @event.saved_changes.keys.intersect?(Event::SCHEDULE_ATTRIBUTES) && (notified = @event.participations.count).positive?
+        targets << "変更を参加者と補欠の#{notified}人"
+      end
+      if @event.saved_change_to_participant_notice? && @event.participant_notice.present? && (notified = @event.participations.confirmed.count).positive?
+        targets << "お知らせを参加者の#{notified}人"
+      end
+      return "イベントを更新しました" if targets.empty?
 
-      "イベントを更新しました。変更を参加者と補欠の#{notified}人に DM で知らせます"
+      "イベントを更新しました。#{targets.join('に、')}に DM で知らせます"
     end
 
     def parse_datetime(date, time)

@@ -5,9 +5,10 @@ class EventNotification
     "waitlist" => "定員に達しているため、補欠として受け付けました。参加者にキャンセルが出ると申し込み順に繰り上がり、この DM でお知らせします。",
     "promotion" => "キャンセルが出たため、繰り上げで参加が確定しました。",
     "cancellation" => "ご参加登録いただいていたイベントは中止になりました。",
-    "schedule_change" => "開催日時・場所が変更されました。"
+    "schedule_change" => "開催日時・場所が変更されました。",
+    "participant_notice" => "参加者へのお知らせが更新されました。"
   }.freeze
-  NOTICE_KINDS = %w[participation promotion].freeze
+  NOTICE_KINDS = %w[participation promotion participant_notice].freeze
   NOTICE_LIMIT = 1000
 
   def initialize(kind, user:, event:, changes: {})

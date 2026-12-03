@@ -63,6 +63,13 @@ RSpec.describe EventNotification do
     expect(content("participation")).to include("場所：未定")
   end
 
+  it "お知らせの更新の通知に新しいお知らせを入れる" do
+    event.update!(participant_notice: "南口に集合")
+    create(:participation, event:, user:)
+
+    expect(content("participant_notice")).to include("【mitaka.rb #1】参加者へのお知らせが更新されました", "参加者へのお知らせ：\n南口に集合\n\n#{url}")
+  end
+
   %w[participation promotion].each do |kind|
     it "#{kind} の通知に参加者へのお知らせを入れる" do
       event.update!(participant_notice: "北口に集合\n名札を持参")

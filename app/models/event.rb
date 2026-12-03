@@ -25,6 +25,7 @@ class Event < ApplicationRecord
 
   after_update :promote_waitlisters, if: :saved_change_to_max_size?
   after_update_commit :notify_schedule_change
+  after_update_commit :notify_participant_notice_change
 
   scope :not_cancelled, -> { where.missing(:cancellation) }
   scope :upcoming, -> { where(end_at: Time.current..).order(:start_at, :id) }
@@ -88,6 +89,15 @@ class Event < ApplicationRecord
 
     participations.includes(:user).map(&:user).each do |user|
       EventNotificationJob.perform_later("schedule_change", user, self, schedule_changes)
+    end
+  end
+
+  def notify_participant_notice_change
+    return unless saved_change_to_participant_notice? && participant_notice.present?
+    return if Event::Cancellation.exists?(event_id: id)
+
+    participations.confirmed.includes(:user).map(&:user).each do |user|
+      EventNotificationJob.perform_later("participant_notice", user, self)
     end
   end
 
