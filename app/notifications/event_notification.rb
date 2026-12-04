@@ -26,7 +26,7 @@ class EventNotification
   def content
     [
       "#{@user.name} さん",
-      "【#{@event.name}】#{LEADS.fetch(@kind)}",
+      "【#{@event.name}】#{LEADS.fetch(@kind)}#{waitlist_position_text}",
       "",
       *change_lines,
       "日時：#{schedule_label}",
@@ -51,6 +51,11 @@ class EventNotification
   def schedule_label
     helpers = ApplicationController.helpers
     "#{helpers.event_date_label(@event)} #{helpers.event_time_range(@event)}"
+  end
+
+  def waitlist_position_text
+    position = @event.waitlist_position(@user) if @kind == "waitlist"
+    position ? "補欠の#{position}番目です。" : ""
   end
 
   def reason_lines

@@ -10,7 +10,7 @@
   <% if @participations.any? %>
     <ul class="event-rows">
       <% @participations.each do |participation| %>
-        <%= render "event_row", event: participation.event, waitlisted: participation.waitlisted? %>
+        <%= render "event_row", event: participation.event, waitlist_position: (@waitlist_positions[participation.event_id] if participation.waitlisted?) %>
       <% end %>
     </ul>
   <% else %>

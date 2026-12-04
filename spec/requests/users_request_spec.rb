@@ -112,6 +112,36 @@ RSpec.describe "Users", type: :request do
       expect(body).to include('補欠')
     end
 
+    it '補欠の行には補欠の何番目かを出し、参加が確定した行には出さない' do
+      waiting = event_named('補欠の会', max_size: 1)
+      create(:participation, event: waiting, user: create(:user))
+      create(:participation, event: waiting, user: create(:user), waitlisted: true)
+      create(:participation, event: waiting, user:, waitlisted: true)
+      joined = event_named('確定の会')
+      create(:participation, event: joined, user:)
+
+      get user_path
+
+      rows = Nokogiri::HTML(response.body).css('main .event-row')
+      status = ->(name) { rows.find { |r| r.at('.event-row__name').text == name }.css('.seat-status').map(&:text) }
+      expect(status.call('補欠の会')).to eq [ '補欠 2番目' ]
+      expect(status.call('確定の会')).to be_empty
+    end
+
+    it '補欠の行が増えても補欠の順番を数える問い合わせは増えない' do
+      count_queries = lambda do
+        queries = []
+        callback = ->(*, payload) { queries << payload[:sql] if payload[:sql].include?('"participations"') }
+        ActiveSupport::Notifications.subscribed(callback, 'sql.active_record') { get user_path }
+        queries.size
+      end
+      create(:participation, event: event_named('一つ目の会', max_size: 1), user:, waitlisted: true)
+      once = count_queries.call
+      3.times { |i| create(:participation, event: event_named("増えた会#{i}", max_size: 1), user:, waitlisted: true) }
+
+      expect(count_queries.call).to eq once
+    end
+
     it '行に場所を出し、場所が空なら出さない' do
       placed = event_named('場所ありの会', location: '三鷹駅前', start_at: 2.days.from_now, end_at: 2.days.from_now + 1.hour)
       unplaced = event_named('場所なしの会', location: '', start_at: 3.days.from_now, end_at: 3.days.from_now + 1.hour)

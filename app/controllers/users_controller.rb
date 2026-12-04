@@ -7,6 +7,7 @@ class UsersController < ApplicationController
   # GET /users
   def show
     @participations = @user.participations.joins(:event).merge(Event.upcoming).includes(event: :cancellation)
+    @waitlist_positions = waitlist_positions(@participations.select(&:waitlisted?).map(&:event_id))
     attended = @user.participations.confirmed.joins(:event).merge(Event.not_cancelled.past)
     @attended_participations = attended.includes(:event).limit(PAST_EVENTS_ON_SHOW)
     @more_attended_count = [ attended.count - PAST_EVENTS_ON_SHOW, 0 ].max
@@ -39,6 +40,14 @@ class UsersController < ApplicationController
   end
 
   private
+    def waitlist_positions(event_ids)
+      return {} if event_ids.empty?
+
+      Participation.waitlisted.where(event_id: event_ids).order(:id).pluck(:event_id, :user_id)
+        .group_by(&:first)
+        .transform_values { |rows| rows.map(&:last).index(@user.id).to_i + 1 }
+    end
+
     # Use callbacks to share common setup or constraints between actions.
     def set_user
       @user = current_user

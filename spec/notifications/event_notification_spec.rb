@@ -17,6 +17,17 @@ RSpec.describe EventNotification do
     expect(content("waitlist")).to include("補欠として受け付けました", "三鷹", url)
   end
 
+  it "補欠登録の通知に補欠の何番目かを入れる" do
+    create(:participation, event:, user: create(:user), waitlisted: true)
+    create(:participation, event:, user:, waitlisted: true)
+
+    expect(content("waitlist")).to include("この DM でお知らせします。補欠の2番目です。")
+  end
+
+  it "送る時点で補欠でなければ順番を入れない" do
+    expect(content("waitlist")).not_to include("番目")
+  end
+
   it "繰り上げの通知" do
     expect(content("promotion")).to include("繰り上げで参加が確定しました", "三鷹", url)
   end

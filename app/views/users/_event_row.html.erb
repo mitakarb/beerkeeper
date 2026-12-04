@@ -10,8 +10,8 @@
     </span>
     <% if event.cancelled? %>
       <span class="seat-status seat-status--full">中止</span>
-    <% elsif local_assigns[:waitlisted] %>
-      <span class="seat-status">補欠</span>
+    <% elsif local_assigns[:waitlist_position] %>
+      <span class="seat-status">補欠 <%= waitlist_position %>番目</span>
     <% end %>
     <% if local_assigns[:seats] && !event.cancelled? %>
       <span class="event-row__seats">
