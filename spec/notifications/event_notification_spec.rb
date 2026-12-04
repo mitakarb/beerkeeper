@@ -75,7 +75,7 @@ RSpec.describe EventNotification do
       event.update!(participant_notice: "北口に集合\n名札を持参")
       create(:participation, event:, user:)
 
-      expect(content(kind)).to include("参加者へのお知らせ：\n北口に集合\n名札を持参\n\n#{url}")
+      expect(content(kind)).to include("参加者へのお知らせ：\n北口に集合\n名札を持参\n\n行けなくなったら")
     end
   end
 
@@ -125,5 +125,23 @@ RSpec.describe EventNotification do
     text = content("participation")
     expect(text).to include("あ" * 1000)
     expect(text).not_to include("続きはイベントの詳細画面")
+  end
+
+  %w[participation promotion].each do |kind|
+    it "#{kind} の通知の URL の直前に参加のキャンセルの頼みを入れる" do
+      expect(content(kind)).to end_with("行けなくなったら、下のページから参加をキャンセルしてください。\n#{url}")
+    end
+  end
+
+  it "補欠の通知の URL の直前に補欠のキャンセルの頼みを入れる" do
+    expect(content("waitlist")).to end_with("参加しなくてよくなったら、下のページから補欠をキャンセルしてください。\n#{url}")
+  end
+
+  %w[cancellation schedule_change participant_notice].each do |kind|
+    it "#{kind} の通知にはキャンセルの頼みを入れない" do
+      event.cancel if kind == "cancellation"
+
+      expect(content(kind)).not_to include("キャンセルしてください")
+    end
   end
 end

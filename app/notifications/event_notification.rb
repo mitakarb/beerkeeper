@@ -9,6 +9,11 @@ class EventNotification
     "participant_notice" => "参加者へのお知らせが更新されました。"
   }.freeze
   NOTICE_KINDS = %w[participation promotion participant_notice].freeze
+  CANCEL_REQUESTS = {
+    "participation" => "行けなくなったら、下のページから参加をキャンセルしてください。",
+    "promotion" => "行けなくなったら、下のページから参加をキャンセルしてください。",
+    "waitlist" => "参加しなくてよくなったら、下のページから補欠をキャンセルしてください。"
+  }.freeze
   NOTICE_LIMIT = 1000
 
   def initialize(kind, user:, event:, changes: {})
@@ -29,6 +34,7 @@ class EventNotification
       *reason_lines,
       *notice_lines,
       "",
+      *CANCEL_REQUESTS.values_at(@kind).compact,
       Rails.application.routes.url_helpers.event_url(@event, **Rails.application.config.action_mailer.default_url_options)
     ].join("\n")
   end
