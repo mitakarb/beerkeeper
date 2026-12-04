@@ -18,6 +18,32 @@ RSpec.describe "Sessions", type: :request do
     end
   end
 
+  describe 'ログイン済みで GET /login' do
+    let(:user) { create(:user) }
+
+    before { log_in(user) }
+
+    it 'イベント一覧へ移る' do
+      get login_path
+
+      expect(response).to redirect_to(events_path)
+    end
+
+    it 'return_to があればそこへ移る' do
+      event = create(:event)
+
+      get login_path(return_to: event_path(event))
+
+      expect(response).to redirect_to(event_path(event))
+    end
+
+    it 'return_to が外部の URL なら一覧へ移る' do
+      get login_path(return_to: 'https://evil.example.com/')
+
+      expect(response).to redirect_to(events_path)
+    end
+  end
+
   describe 'メールアドレスとパスワードの経路' do
     it 'サインアップ・パスワード再設定・パスワードでのログインは無い' do
       get '/signup'
