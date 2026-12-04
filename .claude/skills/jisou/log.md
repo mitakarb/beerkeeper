@@ -38,6 +38,7 @@
 - `rbs_rails:all` は触っていないモデルの生成物も列順を変えて書き直す。変えたモデルの分だけ残し、ほかは `git checkout` で戻す
 - squash マージ後に main を作業ブランチへ取り込むと、新しく足したファイルが add/add で衝突する。中身は作業ブランチの方が新しいので `git checkout --ours` で解く
 - 本番の DB を試すときは `RAILS_STORAGE_PATH` に一時ディレクトリを渡すと、`storage/` を汚さずに `db:prepare` まで流せる（`spec/scripts/production_queue_spec.rb`）
+- 開発環境でログインした画面を見るには、`bin/rails runner` で `ActionDispatch::Cookies::CookieJar.build(req, {}).encrypted["_beerkeeper_session"] = { value: { "session_id" => ..., "user_id" => ... } }` を作り、値を `encodeURIComponent` してから Playwright の `addCookies` に渡す（そのままだと `+` が空白になって弾かれる）
 - Discord の HTTP は WebMock でスタブする。シークレットは `:discord` タグ（`spec/support/discord.rb`）で入れ、ほかの ENV は `with_env` で一時的に変える
 - request spec のログインは `log_in(user)`（`spec/support/login.rb`）で、スタブした Discord の OAuth を通す。system spec は `allow_any_instance_of(ApplicationController).to receive(:current_user)`
 - パスワードのログインが無いので、開発サーバーでは Discord のシークレット無しにログインできない。画面の点検は、`ApplicationController#authenticate` をクッキーの `dev_user_id` で差し替えるスクリプトを scratchpad に置き、`RUBYOPT=-r<それ> bin/rails s` で起こして Playwright で撮る（`ActiveSupport.on_load(:after_initialize)` で prepend する）
@@ -110,3 +111,6 @@
 - 一覧の開催予定で、自分が主催するイベントに「主催」の印を出す（#207）。参加予定・補欠と同じ見た目。過去の行と `/events/past` には出さない
 - ユーザー名は 32 文字まで（`User::NAME_LIMIT`、#211）。検証は名前を変えたときだけで、既存の長い名前はそのまま。Discord から作るときは上限で切る
 - お知らせを変えて保存すると確定参加者に `participant_notice` の DM を送る（#214）。空にしたとき・中止済みは送らない。終了後も送る。同じ更新で定員を増やして繰り上がった人には繰り上げの DM と合わせて2通届く。差分は出さず、送るかどうかは選べない
+- 参加登録・繰り上げ・補欠の DM の URL の直前に、詳細画面からキャンセルするよう頼む一文を入れる（#217）
+- 補欠の DM とマイページの補欠の行に何番目かを出す（#218）。DM の順番はジョブが走った時点のもので、登録時とずれうる。一覧の補欠の印には出さない
+- ログイン済みで `/login` を開くと `return_to`（`local_path?` を通るものだけ）か一覧へ移す（#219）。その分岐では `session[:return_to]` を消さない
