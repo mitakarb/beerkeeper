@@ -53,8 +53,8 @@
 
   <div class="form-group">
     <%= form.label :max_size, class: "form-label" do %>定員 <span class="field-tag field-tag--optional">任意</span><% end %>
-    <%= form.number_field :max_size, class: "form-control form-control--short", inputmode: "numeric", min: 1, step: 1, **field_error_attributes(@event, :max_size) %>
-    <p class="form-hint">空なら定員なし</p>
+    <%= form.number_field :max_size, class: "form-control form-control--short", inputmode: "numeric", min: 1, step: 1, **field_error_attributes(@event, :max_size, hint_id: "event_max_size_hint") %>
+    <p class="form-hint" id="event_max_size_hint">空なら定員なし<% if @event.persisted? && (confirmed = @event.participations.confirmed.count).positive? %>。今の参加者は<%= confirmed %>人<% end %></p>
     <%= field_error(@event, :max_size) %>
   </div>
 

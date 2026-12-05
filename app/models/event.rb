@@ -22,6 +22,7 @@ class Event < ApplicationRecord
   validates :location, length: { maximum: LOCATION_LIMIT }
   validates :max_size, numericality: { only_integer: true, greater_than_or_equal_to: 1 }, allow_nil: true
   validate :end_at_after_start_at
+  validate :max_size_covers_participants, if: :will_save_change_to_max_size?
 
   after_update :promote_waitlisters, if: :saved_change_to_max_size?
   after_update_commit :notify_schedule_change
@@ -104,6 +105,14 @@ class Event < ApplicationRecord
   def overbook?
     limit = max_size
     !limit.nil? && participations.confirmed.count > limit
+  end
+
+  def max_size_covers_participants
+    limit = max_size
+    return if limit.nil? || new_record?
+
+    count = participations.confirmed.count
+    errors.add(:max_size, "は参加者が#{count}人いるため、#{count}人以上にしてください") if limit < count
   end
 
   def end_at_after_start_at

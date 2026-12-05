@@ -50,6 +50,41 @@ RSpec.describe "イベントのフォーム", type: :request do
     end
   end
 
+  describe "定員の補足" do
+    let(:event) { create(:event, organizer: user, max_size: 5) }
+
+    def max_size_hint
+      form_html.at("#event_max_size_hint").text
+    end
+
+    it "参加者のいるイベントの編集画面では今の参加者の人数を出す" do
+      create_list(:user, 3).each { |participant| create(:participation, event:, user: participant) }
+      create(:participation, event:, user: create(:user), waitlisted: true)
+
+      get edit_event_path(event)
+
+      expect(max_size_hint).to include "今の参加者は3人"
+      expect(form_html.at("#event_max_size")["aria-describedby"]).to include "event_max_size_hint"
+    end
+
+    it "作成画面には参加者の人数を出さない" do
+      get new_event_path
+
+      expect(max_size_hint).not_to include "今の参加者"
+    end
+
+    it "定員を参加者より少なくすると保存せず、欄の下にエラーを出して入力を残す" do
+      create_list(:user, 3).each { |participant| create(:participation, event:, user: participant) }
+
+      patch event_path(event), params: { event: valid_params(max_size: "2") }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(event.reload.max_size).to eq 5
+      expect(form_html.at("#event_max_size_error").text).to include "参加者が3人いるため、3人以上にしてください"
+      expect(form_html.at("#event_max_size")["value"]).to eq "2"
+    end
+  end
+
   it "参加人数は数字の入力にする" do
     get new_event_path
 

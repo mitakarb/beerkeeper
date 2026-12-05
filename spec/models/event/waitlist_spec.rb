@@ -154,9 +154,10 @@ RSpec.describe Event, type: :model do
       end
     end
 
-    it '定員を減らしても参加者を補欠に戻さない' do
+    it '定員を参加者より減らせず、参加者を補欠に戻さない' do
       event.update!(max_size: 3)
-      event.update!(max_size: 1)
+
+      expect(event.update(max_size: 1)).to be false
 
       aggregate_failures do
         expect(event.participants).to eq [ first_user, second_user, third_user ]

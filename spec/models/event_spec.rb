@@ -72,6 +72,37 @@ RSpec.describe Event, type: :model do
           expect(event.errors[:max_size]).to be_present
         end
       end
+
+      context '参加者がいるイベントで定員を変えるとき' do
+        let(:event) { create(:event, max_size: 5) }
+
+        before do
+          create_list(:user, 3).each { |user| create(:participation, event:, user:) }
+          create(:participation, event:, user: create(:user), waitlisted: true)
+        end
+
+        it '今の参加者より少なければ無効にし、人数を伝える' do
+          event.max_size = 2
+
+          expect(event).to be_invalid
+          expect(event.errors.full_messages_for(:max_size)).to eq [ '定員は参加者が3人いるため、3人以上にしてください' ]
+        end
+
+        it '今の参加者と同じか定員なしなら有効（補欠は数えない）' do
+          [ 3, nil ].each do |value|
+            event.max_size = value
+
+            expect(event).to be_valid
+          end
+        end
+
+        it '定員を変えなければ、すでに超えていても有効' do
+          event.update_column(:max_size, 1)
+          event.reload.name = '改名'
+
+          expect(event).to be_valid
+        end
+      end
     end
   end
 
