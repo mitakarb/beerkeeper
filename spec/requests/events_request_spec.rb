@@ -161,6 +161,29 @@ RSpec.describe "Events", type: :request do
         expect(Nokogiri::HTML(response.body).css('.event-item__mine')).to be_empty
       end
     end
+
+    describe 'イベントを作成への入口' do
+      def create_link
+        Nokogiri::HTML(response.body).at_css(%(main a[href="#{new_event_path}"]))
+      end
+
+      it '未ログインでも副ボタンで出し、主ボタンは置かない' do
+        delete session_path(user)
+
+        get events_path
+
+        expect(create_link.text).to eq 'イベントを作成'
+        expect(create_link['class'].split).to include('btn', 'btn-outline-secondary')
+        expect(Nokogiri::HTML(response.body).css('main .btn-primary')).to be_empty
+      end
+
+      it 'ログイン済みなら主ボタンで出す' do
+        get events_path
+
+        expect(create_link.text).to eq 'イベントを作成'
+        expect(create_link['class'].split).to include('btn-primary')
+      end
+    end
   end
 
   describe 'GET /events/:id' do

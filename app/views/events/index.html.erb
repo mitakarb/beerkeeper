@@ -1,9 +1,7 @@
 <% page_title "イベント一覧" %>
 <div class="page-heading">
   <h1>イベント一覧</h1>
-  <% if current_user %>
-    <%= link_to "イベントを作成", new_event_path, class: "btn btn-primary" %>
-  <% end %>
+  <%= link_to "イベントを作成", new_event_path, class: [ "btn", current_user ? "btn-primary" : "btn-outline-secondary" ] %>
 </div>
 
 <section aria-labelledby="upcoming-heading">
