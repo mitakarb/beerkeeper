@@ -3,6 +3,7 @@ require 'rails_helper'
 RSpec.describe 'Layout', type: :system, js: true do
   let(:organizer) { create(:user, name: '主催者') }
   let(:participant) { create(:user, name: '参加者') }
+  let(:newcomer) { create(:user, name: 'はじめての人') }
   let!(:event) do
     create(:event, organizer:, name: '三鷹でビールを飲む会', location: '三鷹駅前', max_size: 10, budget: '3000',
                    description: '詳しくは当日に')
@@ -27,6 +28,7 @@ RSpec.describe 'Layout', type: :system, js: true do
     'イベント編集（参加者あり）' => [ :organizer, -> { edit_event_path(event) } ],
     'マイページ' => [ :participant, -> { user_path } ],
     'マイページ（主催者）' => [ :organizer, -> { user_path } ],
+    'マイページ（はじめて）' => [ :newcomer, -> { user_path } ],
     '名前の編集' => [ :participant, -> { edit_user_path } ],
     'ログイン' => [ nil, -> { login_path } ]
   }

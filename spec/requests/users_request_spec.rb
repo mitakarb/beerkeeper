@@ -364,6 +364,25 @@ RSpec.describe "Users", type: :request do
 
       expect(response.body).to include('参加予定のイベントはありません', '主催するイベントはありません', '主催したイベントはありません', '参加したイベントはありません')
     end
+
+    it '開催予定が空なら一覧と作成画面へのリンクを副ボタンで出す' do
+      get user_path
+
+      participating = Nokogiri::HTML(section('参加するイベント'))
+      expect(participating.at_css(%(a.btn.btn-outline-secondary[href="#{root_path}"]))&.text).to eq 'イベント一覧から探す'
+      organizing = Nokogiri::HTML(section('主催するイベント'))
+      expect(organizing.at_css(%(a.btn.btn-outline-secondary[href="#{new_event_path}"]))&.text).to eq 'イベントを作成'
+    end
+
+    it '開催予定があれば一覧と作成画面へのリンクを出さない' do
+      create(:participation, event: event_named('参加する会'), user:)
+      event_named('主催する会', organizer: user)
+
+      get user_path
+
+      expect(section('参加するイベント')).not_to include('イベント一覧から探す')
+      expect(section('主催するイベント')).not_to include(%(href="#{new_event_path}"))
+    end
   end
 
   describe 'ヘッダーのマイページへのリンク' do
