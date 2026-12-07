@@ -11,7 +11,7 @@
     <%= button_to discord_login_path, class: "btn btn-primary btn-lg", form_class: "login__form", data: { turbo: false } do %>
       <i class="bi bi-discord" aria-hidden="true"></i> Discord でログイン
     <% end %>
-    <p class="form-hint">Discord の画面で「認証」を押すと、この画面に戻ってきます。</p>
+    <p class="form-hint login__destination"><%= login_destination_hint(@return_to) %></p>
   <% else %>
     <p class="text-body-secondary">Discord でのログインが設定されていません。</p>
   <% end %>

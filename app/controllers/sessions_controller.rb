@@ -8,6 +8,7 @@ class SessionsController < ApplicationController
     end
 
     remember_return_to(params[:return_to]) if params[:return_to].present?
+    @return_to = session[:return_to]
   end
 
   def destroy
