@@ -22,9 +22,29 @@ RSpec.describe "イベント詳細の操作", type: :request do
     get event_path(event)
 
     expect(event_fact("日時")).to eq "2099年1月15日(木) 19:30〜21:00"
-    expect(event_fact("場所")).to eq "三鷹"
+    expect(event_fact("場所")).to eq "三鷹 地図で開く"
     expect(event_fact("参加人数")).to eq "0人 / 1人 あと1人"
     expect(response.body.index("event-facts")).to be < response.body.index("説明の本文")
+  end
+
+  it "場所の文字で検索する地図のリンクを新しいタブで出す" do
+    get event_path(event)
+
+    link = page_html.at_css("dl.event-facts a.map-link")
+    expect(link.text.strip).to eq "地図で開く"
+    expect(link["href"]).to eq "https://www.google.com/maps/search/?api=1&query=%E4%B8%89%E9%B7%B9"
+    expect(link["target"]).to eq "_blank"
+    expect(link["rel"]).to eq "noopener noreferrer"
+  end
+
+  it "場所が未定か URL のときは地図のリンクを出さない" do
+    event.update!(location: "")
+    get event_path(event)
+    expect(page_html.css("a.map-link")).to be_empty
+
+    event.update!(location: "https://example.com/meet")
+    get event_path(event)
+    expect(page_html.css("a.map-link")).to be_empty
   end
 
   it "未ログインには Discord でログインして参加するを主な操作として出す" do

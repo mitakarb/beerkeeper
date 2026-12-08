@@ -132,6 +132,21 @@ RSpec.describe 'Layout', type: :system, js: true do
     end
   end
 
+  context '場所に会場名を入れたイベント' do
+    let!(:venue_event) { create(:event, organizer:, location: '三鷹駅前コミュニティセンター') }
+
+    [ 375, 1280 ].each do |width|
+      it "詳細は #{width}px で横スクロールが出ず、地図で開くのタップ範囲が 44px 以上ある" do
+        resize_viewport(width)
+        visit event_path(venue_event)
+
+        expect(page).to have_link('地図で開く')
+        expect(horizontal_overflow).to be <= 0
+        expect(small_tap_targets).to eq([])
+      end
+    end
+  end
+
   context '過去のイベントが多いとき' do
     before do
       21.times do |i|

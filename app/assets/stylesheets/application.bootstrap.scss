@@ -489,6 +489,14 @@ $alert-border-radius: $border-radius;
   padding-block: 0.875rem;
 }
 
+.map-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: $font-size-base;
+  font-weight: 400;
+}
+
 .event-form {
   max-width: 40rem;
 }

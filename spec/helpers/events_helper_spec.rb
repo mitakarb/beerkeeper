@@ -33,6 +33,21 @@ RSpec.describe EventsHelper, type: :helper do
     end
   end
 
+  describe '#event_map_url' do
+    it '場所の文字で Google マップを検索する URL を返す' do
+      event = build(:event, location: '三鷹駅前 コミュニティセンター&2F')
+
+      expect(helper.event_map_url(event)).to eq 'https://www.google.com/maps/search/?api=1&query=%E4%B8%89%E9%B7%B9%E9%A7%85%E5%89%8D+%E3%82%B3%E3%83%9F%E3%83%A5%E3%83%8B%E3%83%86%E3%82%A3%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC%262F'
+    end
+
+    it '場所が空か URL を含むときは nil を返す' do
+      expect(helper.event_map_url(build(:event, location: ''))).to be_nil
+      expect(helper.event_map_url(build(:event, location: '  '))).to be_nil
+      expect(helper.event_map_url(build(:event, location: 'オンライン https://example.com/meet'))).to be_nil
+      expect(helper.event_map_url(build(:event, location: 'http://example.com'))).to be_nil
+    end
+  end
+
   describe '#format_with_links' do
     it '改行を段落と改行にし、URL をリンクにする' do
       html = Nokogiri::HTML.fragment(helper.format_with_links("1行目\nhttps://example.com\n\n<p>次</p>"))

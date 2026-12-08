@@ -82,6 +82,13 @@ module EventsHelper
     safe_join(parts)
   end
 
+  def event_map_url(event)
+    location = event.location.to_s.strip
+    return if location.empty? || URL_PATTERN.match?(location)
+
+    "https://www.google.com/maps/search/?#{{ api: 1, query: location }.to_query}"
+  end
+
   def format_with_links(text, html_options = {})
     simple_format(text_with_links(text), html_options, sanitize: false)
   end

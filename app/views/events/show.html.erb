@@ -40,7 +40,12 @@
   </div>
   <div>
     <dt>場所</dt>
-    <dd><%= @event.location.present? ? text_with_links(@event.location) : "未定" %></dd>
+    <dd>
+      <%= @event.location.present? ? text_with_links(@event.location) : "未定" %>
+      <% if (map_url = event_map_url(@event)) %>
+        <%= link_to "地図で開く", map_url, target: "_blank", rel: "noopener noreferrer", class: "map-link" %>
+      <% end %>
+    </dd>
   </div>
   <div>
     <dt>参加人数</dt>
