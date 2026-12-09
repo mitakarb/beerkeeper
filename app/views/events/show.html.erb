@@ -100,7 +100,7 @@
 
 <% if @event.description.present? %>
   <h2 class="section-heading">詳細</h2>
-  <%= format_with_links @event.description %>
+  <%= markdown @event.description %>
 <% end %>
 
 <h2 class="section-heading">参加者リスト</h2>

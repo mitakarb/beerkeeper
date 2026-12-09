@@ -32,6 +32,13 @@ RSpec.describe Event, type: :model do
         expect(event).to be_invalid
         expect(event.errors.full_messages_for(:location)).to eq [ '開催場所は200文字以内で入力してください' ]
       end
+
+      it '詳細は 10000 文字まで' do
+        expect(FactoryBot.build(:event, description: 'あ' * 10_000)).to be_valid
+        event = FactoryBot.build(:event, description: 'あ' * 10_001)
+        expect(event).to be_invalid
+        expect(event.errors.full_messages_for(:description)).to eq [ '詳細は10000文字以内で入力してください' ]
+      end
     end
 
     describe 'start_at and end_at' do

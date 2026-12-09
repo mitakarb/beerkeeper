@@ -5,6 +5,7 @@ class Event < ApplicationRecord
   COPIED_ATTRIBUTES: Array[String]
   NAME_LIMIT: Integer
   LOCATION_LIMIT: Integer
+  DESCRIPTION_LIMIT: Integer
 
   attr_accessor start_at_date: String?
   attr_accessor start_at_time: String?

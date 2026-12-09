@@ -43,3 +43,5 @@ group :test do
 end
 
 gem "rubocop-rails-omakase", "~> 1.1", group: :development, require: false
+
+gem "commonmarker", "~> 3.0"

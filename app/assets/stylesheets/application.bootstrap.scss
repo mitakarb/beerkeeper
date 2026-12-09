@@ -486,8 +486,44 @@ $alert-border-radius: $border-radius;
   margin-left: auto;
 }
 
-.text-link {
+.text-link,
+.markdown a {
   padding-block: 0.875rem;
+}
+
+.markdown {
+  overflow-wrap: anywhere;
+
+  h1, h2, h3, h4, h5, h6 {
+    margin-top: 1.5rem;
+    margin-bottom: .5rem;
+    font-size: $font-size-lg;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  blockquote {
+    padding-left: 1rem;
+    color: $text-muted;
+  }
+
+  pre {
+    padding: .75rem;
+    overflow-x: auto;
+    background: $gray-100;
+  }
+
+  table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  th, td {
+    padding: .25rem .75rem;
+    border: 1px solid $border-color;
+  }
 }
 
 .map-link {

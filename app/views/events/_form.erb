@@ -67,7 +67,8 @@
 
   <div class="form-group">
     <%= form.label :description, class: "form-label" do %>詳細 <span class="field-tag field-tag--optional">任意</span><% end %>
-    <%= form.text_area :description, class: "form-control", rows: 5, **field_error_attributes(@event, :description) %>
+    <%= form.text_area :description, class: "form-control", rows: 5, maxlength: Event::DESCRIPTION_LIMIT, **field_error_attributes(@event, :description) %>
+    <p class="form-hint">Markdown で書けます（見出し・リスト・リンク・表など）</p>
     <%= field_error(@event, :description) %>
   </div>
 

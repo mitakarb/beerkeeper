@@ -58,4 +58,52 @@ RSpec.describe EventsHelper, type: :helper do
       expect(html.css('p').last.text).to eq '<p>次</p>'
     end
   end
+
+  describe '#markdown' do
+    def render(text)
+      Nokogiri::HTML.fragment(helper.markdown(text))
+    end
+
+    it '見出し・強調・リストを HTML にする' do
+      html = render("## 持ち物\n\n**ノートPC**\n\n- 電源\n- 名札")
+
+      expect(html.at_css('h2').text).to eq '持ち物'
+      expect(html.at_css('strong').text).to eq 'ノートPC'
+      expect(html.css('li').map(&:text)).to eq %w[電源 名札]
+    end
+
+    it '全角の約物に隣接した強調も効く' do
+      expect(render('**「重要」**です').at_css('strong').text).to eq '「重要」'
+    end
+
+    it '改行はそのまま改行にする' do
+      expect(render("1行目\n2行目").css('br').size).to eq 1
+    end
+
+    it 'URL とリンク記法を別タブで開くリンクにする' do
+      links = render("https://example.com/a と [会場](https://example.com/b)").css('a')
+
+      expect(links.map { |a| a['href'] }).to eq %w[https://example.com/a https://example.com/b]
+      expect(links.map { |a| a['target'] }).to all eq '_blank'
+      expect(links.map { |a| a['rel'].split }).to all include('noopener', 'nofollow')
+    end
+
+    it '生の HTML と javascript: のリンクは効かせない' do
+      html = render(%(<script>alert(1)</script>\n\n本文 <b onclick="x">太字</b> [x](javascript:alert(1))))
+
+      expect(html.text).to include('本文')
+      expect(html.css('script, b, [onclick]')).to be_empty
+      expect(html.to_s).not_to include('javascript:')
+    end
+
+    it '入れ子が深すぎて変換できないときは、プレーンテキストとして出す' do
+      [ 500, 1000 ].each do |depth|
+        expect(render("#{'>' * depth}本文").text).to include('本文')
+      end
+    end
+
+    it '画像は埋め込まない' do
+      expect(render('![地図](https://example.com/map.png)').css('img')).to be_empty
+    end
+  end
 end

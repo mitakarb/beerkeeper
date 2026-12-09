@@ -267,6 +267,14 @@ RSpec.describe "Events", type: :request do
       expect(hrefs).to include('https://example.com/place', 'https://example.com/detail', 'https://example.com/notice')
     end
 
+    it '詳細を Markdown として表示する' do
+      event.update!(description: "## 持ち物\n\n- 電源")
+
+      get event_path(event)
+
+      expect(Nokogiri::HTML(response.body).css('main .markdown li').map(&:text)).to eq [ '電源' ]
+    end
+
     it '中止理由の URL をリンクにする' do
       event.cancel('振替は https://example.com/next')
 

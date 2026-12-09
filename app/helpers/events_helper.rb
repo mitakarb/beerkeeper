@@ -104,6 +104,22 @@ module EventsHelper
     simple_format(text_with_links(text), html_options, sanitize: false)
   end
 
+  MARKDOWN_OPTIONS = {
+    render: { hardbreaks: true },
+    extension: { strikethrough: true, table: true, autolink: true, cjk_friendly_emphasis: true }
+  }.freeze
+  MARKDOWN_TAGS = %w[
+    p br hr h1 h2 h3 h4 h5 h6 strong em del code pre blockquote ul ol li a table thead tbody tr th td
+  ].freeze
+
+  def markdown(text)
+    html = Commonmarker.to_html(text.to_s, options: MARKDOWN_OPTIONS, plugins: { syntax_highlighter: nil })
+    links = Loofah.html5_fragment(html).scrub!(:targetblank).scrub!(:nofollow).scrub!(:noopener).to_s
+    tag.div(sanitize(links, tags: MARKDOWN_TAGS, attributes: %w[href target rel start align]), class: "markdown")
+  rescue Commonmarker::NestingDepthExceededError, ArgumentError
+    format_with_links(text)
+  end
+
   def event_share_description(event)
     [
       ("中止" if event.cancelled?),
