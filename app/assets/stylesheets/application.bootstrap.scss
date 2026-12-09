@@ -127,10 +127,6 @@ $alert-border-radius: $border-radius;
   --bs-btn-active-bg: #{$surface};
 }
 
-.alert {
-  border-left: 4px solid currentColor;
-}
-
 .alert-success {
   --bs-alert-color: #{$green};
   --bs-alert-bg: #eef7f0;
