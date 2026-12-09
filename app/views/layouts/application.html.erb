@@ -29,9 +29,7 @@
             <% if current_user %>
               <li>
                 <%= link_to user_path, class: "btn btn-outline-secondary" do %>
-                  <% if current_user.avatar_url %>
-                    <%= image_tag current_user.avatar_url, alt: "", width: 24, height: 24, class: "avatar" %>
-                  <% end %>
+                  <%= avatar_tag(current_user) %>
                   マイページ
                 <% end %>
               </li>

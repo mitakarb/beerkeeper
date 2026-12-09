@@ -274,6 +274,40 @@ RSpec.describe "Events", type: :request do
 
       expect(Nokogiri::HTML(response.body).css('main .alert a').map { |a| a['href'] }).to eq [ 'https://example.com/next' ]
     end
+
+    it '主催者の名前の横にアイコンを表示する' do
+      user.update!(discord_avatar: 'organizer_hash')
+
+      get event_path(event)
+
+      expect(Nokogiri::HTML(response.body).css('dl.event-facts img.avatar').map { |img| img['src'] }).to eq [ user.avatar_url ]
+    end
+
+    it '参加者リストの名前の横にアイコンを表示する' do
+      other_user.update!(discord_avatar: 'participant_hash')
+      create(:participation, event:, user: other_user)
+
+      get event_path(event)
+
+      expect(Nokogiri::HTML(response.body).css('ul.name-list img.avatar').map { |img| img['src'] }).to eq [ other_user.avatar_url ]
+    end
+
+    it '補欠リストの名前の横にアイコンを表示する' do
+      other_user.update!(discord_avatar: 'waitlister_hash')
+      create(:participation, event:, user: other_user, waitlisted: true)
+
+      get event_path(event)
+
+      expect(Nokogiri::HTML(response.body).css('ol.name-list img.avatar').map { |img| img['src'] }).to eq [ other_user.avatar_url ]
+    end
+
+    it 'アイコン未設定の参加者は名前だけを表示する' do
+      create(:participation, event:, user: other_user)
+
+      get event_path(event)
+
+      expect(Nokogiri::HTML(response.body).css('ul.name-list li img')).to be_empty
+    end
   end
 
   describe 'POST /events' do

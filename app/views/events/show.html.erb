@@ -62,7 +62,7 @@
   </div>
   <div>
     <dt>主催者</dt>
-    <dd><%= @event.organizer.name %></dd>
+    <dd><%= avatar_tag(@event.organizer) %><%= @event.organizer.name %></dd>
   </div>
 </dl>
 
@@ -107,7 +107,7 @@
 <% if @event.participants.present? %>
   <ul class="name-list">
     <% @event.participants.each do |participant| %>
-      <li><%= participant.name %></li>
+      <li><%= avatar_tag(participant) %><%= participant.name %></li>
     <% end %>
   </ul>
 <% else %>
@@ -118,7 +118,7 @@
   <h2 class="section-heading">補欠リスト</h2>
   <ol class="name-list">
     <% @event.waitlisters.each do |waitlister| %>
-      <li><%= waitlister.name %></li>
+      <li><%= avatar_tag(waitlister) %><%= waitlister.name %></li>
     <% end %>
   </ol>
 <% end %>
