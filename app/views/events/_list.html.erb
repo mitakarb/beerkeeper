@@ -19,8 +19,8 @@
           <% if local_assigns[:organizer_marks] && event.organized_by?(current_user) %>
             <span class="seat-status event-item__mine">主催</span>
           <% end %>
-          <% if participation_states.key?(event.id) %>
-            <span class="seat-status event-item__mine"><%= participation_states[event.id] ? "補欠" : "参加予定" %></span>
+          <% if (mark = participation_mark(event, participation_states)) %>
+            <span class="seat-status event-item__mine"><%= mark %></span>
           <% end %>
         </p>
       <% end %>

@@ -13,7 +13,7 @@ class EventsController < ApplicationController
     past_events = Event.not_cancelled.past.includes(:confirmed_participations).limit(PAST_EVENTS_ON_INDEX + 1).to_a
     @more_past_events = past_events.size > PAST_EVENTS_ON_INDEX
     @past_events = past_events.first(PAST_EVENTS_ON_INDEX)
-    @participation_states = current_user ? current_user.participations.where(event: @upcoming_events).pluck(:event_id, :waitlisted).to_h : {}
+    @participation_states = participation_states_for(@upcoming_events.to_a + @past_events)
   end
 
   # GET /events/past
@@ -23,6 +23,7 @@ class EventsController < ApplicationController
                   .offset((@page - 1) * PAST_EVENTS_PER_PAGE).limit(PAST_EVENTS_PER_PAGE + 1).to_a
     @older_page = @page + 1 if events.size > PAST_EVENTS_PER_PAGE
     @past_events = events.first(PAST_EVENTS_PER_PAGE)
+    @participation_states = participation_states_for(@past_events)
   end
 
   # GET /events/1
@@ -86,6 +87,12 @@ class EventsController < ApplicationController
 
     def set_editable_event
       @event = Event.not_cancelled.find(params[:id])
+    end
+
+    def participation_states_for(events)
+      return {} unless current_user
+
+      current_user.participations.where(event_id: events.map(&:id)).pluck(:event_id, :waitlisted).to_h
     end
 
     def authorize_organizer

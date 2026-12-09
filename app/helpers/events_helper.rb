@@ -35,6 +35,17 @@ module EventsHelper
     end
   end
 
+  def participation_mark(event, participation_states)
+    return unless participation_states.key?(event.id)
+
+    waitlisted = participation_states[event.id]
+    if event.ended?
+      "参加した" unless waitlisted
+    else
+      waitlisted ? "補欠" : "参加予定"
+    end
+  end
+
   def seats_status(event)
     return "終了" if event.ended?
 

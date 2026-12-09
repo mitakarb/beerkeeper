@@ -81,6 +81,49 @@ RSpec.describe "過去のイベント", type: :request do
       expect(event_names(Nokogiri::HTML(response.body))).to eq %w[過去の会1]
     end
 
+    describe '自分が参加したかの印' do
+      let(:user) { create(:user) }
+
+      def card_marks(event)
+        Nokogiri::HTML(response.body).css(%(a.event-item[href="#{event_path(event)}"] .event-item__mine)).map { _1.text.strip }
+      end
+
+      it '参加者だったイベントにだけ参加したと出し、補欠と申し込んでいないイベントには出さない' do
+        attended, waitlisted, other = create_past_events(3)
+        create(:participation, event: attended, user:)
+        create(:participation, event: waitlisted, user:, waitlisted: true)
+        create(:participation, event: other, user: create(:user))
+        log_in(user)
+
+        get past_events_path
+
+        expect(card_marks(attended)).to eq [ '参加した' ]
+        expect(card_marks(waitlisted)).to eq []
+        expect(card_marks(other)).to eq []
+      end
+
+      it '未ログインでは出さない' do
+        attended = create_past_events(1).first
+        create(:participation, event: attended, user:)
+
+        get past_events_path
+
+        expect(card_marks(attended)).to eq []
+      end
+
+      it 'イベントごとに参加を問い合わせない' do
+        create_past_events(3).each { create(:participation, event: _1, user:) }
+        log_in(user)
+        get past_events_path
+
+        queries = []
+        callback = ->(*, payload) { queries << payload[:sql] if payload[:sql].include?('participations') }
+        ActiveSupport::Notifications.subscribed(callback, 'sql.active_record') { get past_events_path }
+
+        expect(queries.size).to be <= 2
+      end
+    end
+
     it '範囲外や数字でないページでもエラーにしない' do
       create_past_events(1)
 

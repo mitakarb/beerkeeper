@@ -175,6 +175,32 @@ RSpec.describe 'Layout', type: :system, js: true do
     end
   end
 
+  context '参加した過去のイベント' do
+    let!(:attended_event) do
+      create(:event, organizer:, name: '参加した会', location: '三鷹駅前', max_size: 10,
+                     start_at: Time.zone.local(2020, 1, 1, 19), end_at: Time.zone.local(2020, 1, 1, 21))
+    end
+
+    before { create(:participation, event: attended_event, user: organizer) }
+
+    {
+      'イベント一覧' => -> { root_path },
+      '過去のイベント' => -> { past_events_path }
+    }.each do |name, path|
+      [ 375, 1280 ].each do |width|
+        it "#{name}は #{width}px で参加したと出し、横スクロールが出ず、タップ範囲が 44px 以上ある" do
+          log_in_as(organizer)
+          resize_viewport(width)
+          visit instance_exec(&path)
+
+          expect(page).to have_css('.event-item__mine', text: '参加した')
+          expect(horizontal_overflow).to be <= 0
+          expect(small_tap_targets).to eq([])
+        end
+      end
+    end
+  end
+
   context '開催中のイベント' do
     let!(:ongoing_event) do
       create(:event, organizer:, name: '開催中の会', location: '三鷹駅前', max_size: 10,
