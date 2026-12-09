@@ -90,7 +90,7 @@ class DiscordClient
     end
 
     def perform(request)
-      request["User-Agent"] = "DiscordBot (https://beerkeeper.yuta25.com, 1.0)"
+      request["User-Agent"] = "DiscordBot (https://beerkeeper.fly.dev, 1.0)"
       target = request.uri
       response = Net::HTTP.start(target.host, target.port, use_ssl: true, open_timeout: 5, read_timeout: 10) do |http|
         http.request(request)
