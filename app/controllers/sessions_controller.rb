@@ -1,23 +1,18 @@
 class SessionsController < ApplicationController
   skip_before_action :authenticate
 
-  def new;end
-
-  def create
-    user = User.find_by(email: params[:email])&.authenticate(params[:password])
-
-    if user
-      session[:user_id] = user.id
-      flash[:notice] = 'ログインに成功しました'
-      redirect_to events_path
-    else
-      flash.now[:alert] = 'ログインに失敗しました'
-      render :new, status: :unauthorized
+  def new
+    if authenticate
+      return_to = params[:return_to]
+      return redirect_to(local_path?(return_to) ? return_to : events_path)
     end
+
+    remember_return_to(params[:return_to]) if params[:return_to].present?
+    @return_to = session[:return_to]
   end
 
   def destroy
-    session[:user_id] = nil
+    reset_session
     redirect_to login_path
   end
 end

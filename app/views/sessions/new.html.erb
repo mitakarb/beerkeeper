@@ -1,9 +1,18 @@
-<%= form_with local: true, url: sessions_path do |form| %>
-  <div class="field">
-    <%= form.label :email %>
-    <%= form.text_field :email %>
-    <%= form.label :password %>
-    <%= form.password_field :password %>
-  </div>
-  <%= form.submit 'Login' %>
-<% end %>
+<div class="login">
+  <% page_title "ログイン" %>
+  <h1>ログイン</h1>
+  <% if DiscordClient.configured? %>
+    <p>beerkeeper には Discord のアカウントでログインします。</p>
+    <ul class="login__facts">
+      <li>Discord のアカウントが要ります。まだ無ければ <a href="https://discord.com/register">Discord で作れます</a></li>
+      <li>はじめてログインすると、beerkeeper の Discord サーバーに参加します</li>
+      <li>参加の受付やイベントの中止などのお知らせは、Discord の DM で届きます</li>
+    </ul>
+    <%= button_to discord_login_path, class: "btn btn-primary btn-lg", form_class: "login__form", data: { turbo: false } do %>
+      <i class="bi bi-discord" aria-hidden="true"></i> Discord でログイン
+    <% end %>
+    <p class="form-hint login__destination"><%= login_destination_hint(@return_to) %></p>
+  <% else %>
+    <p class="text-body-secondary">Discord でのログインが設定されていません。</p>
+  <% end %>
+</div>

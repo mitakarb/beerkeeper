@@ -1,0 +1,5 @@
+class ApplicationMailer < ActionMailer::Base
+end
+
+class ErrorMailer < ApplicationMailer
+end

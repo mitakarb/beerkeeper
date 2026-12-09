@@ -1,49 +1,148 @@
+<% page_title @event.name %>
+<% content_for :og do %>
+  <meta property="og:title" content="<%= @event.name %>">
+  <meta property="og:description" content="<%= event_share_description(@event) %>">
+  <meta property="og:url" content="<%= event_url(@event) %>">
+  <meta property="og:type" content="website">
+<% end %>
 <h1><%= @event.name %></h1>
 
-<ul class="list-group">
-  <li class="list-group-item">
-    開始日時: <%= l(@event.start_at) %>
-  </li>
-  <li class="list-group-item">
-    終了日時: <%= l(@event.end_at) %>
-  </li>
-  <li class="list-group-item">
-    開催場所: <%= @event.location %>
-  </li>
-  <li class="list-group-item">
-    主催者: <%= @event.organizer.name %>
-  </li>
-  <li class="list-group-item">
-    参加人数: <%= @event.participants.size %>人 / <%= @event.max_size %>人
-  </li>
-  <li class="list-group-item">
-    参加費: <%= @event.budget %>円
-  </li>
-  <li class="list-group-item">
-    詳細:<br>
-    <%= simple_format @event.description %>
-  </li>
+<% if @event.cancelled? %>
+  <div class="alert alert-danger">
+    <p class="mb-0">このイベントは中止されました</p>
+    <% if @event.cancellation.reason.present? %>
+      <p class="mb-0">中止理由: <%= text_with_links(@event.cancellation.reason) %></p>
+    <% end %>
+  </div>
+<% end %>
 
-  <% if current_user && current_user.participatable?(@event) %>
-    <li class="list-group-item">
-      <%= button_to '参加する', event_participations_path(@event) %>
-    </li>
-  <% end %>
-</ul>
+<% if @event.ended? && !@event.cancelled? %>
+  <div class="alert alert-secondary">このイベントは終了しました</div>
+<% end %>
 
+<% if @event.participant_notice_visible_to?(current_user) %>
+  <div class="alert alert-info">
+    <h2 class="h6">参加者へのお知らせ</h2>
+    <%= format_with_links @event.participant_notice, class: "mb-0" %>
+  </div>
+<% end %>
+
+<dl class="event-facts">
+  <div>
+    <dt>日時</dt>
+    <dd>
+      <span><%= event_date_label(@event) %></span>
+      <span><%= event_time_range(@event) %></span>
+      <% if !@event.cancelled? && (timing = event_timing_label(@event)) %>
+        <span class="seat-status"><%= timing %></span>
+      <% end %>
+    </dd>
+  </div>
+  <div>
+    <dt>場所</dt>
+    <dd>
+      <%= @event.location.present? ? text_with_links(@event.location) : "未定" %>
+      <% if (map_url = event_map_url(@event)) %>
+        <%= link_to "地図で開く", map_url, target: "_blank", rel: "noopener noreferrer", class: "map-link" %>
+      <% end %>
+    </dd>
+  </div>
+  <div>
+    <dt>参加人数</dt>
+    <dd>
+      <span><%= participant_count_label(@event) %></span>
+      <% unless @event.cancelled? || @event.max_size.nil? %>
+        <span class="seat-status<%= ' seat-status--full' if seats_full?(@event) %>"><%= seats_status(@event) %></span>
+      <% end %>
+    </dd>
+  </div>
+  <div>
+    <dt>参加費</dt>
+    <dd><%= budget_label(@event) %></dd>
+  </div>
+  <div>
+    <dt>主催者</dt>
+    <dd><%= avatar_tag(@event.organizer) %><%= @event.organizer.name %></dd>
+  </div>
+</dl>
+
+<% unless @event.cancelled? || @event.ended? %>
+  <div class="event-action">
+    <% if current_user.nil? %>
+      <%= link_to "Discord でログインして参加する", login_path(return_to: event_path(@event)), class: "btn btn-primary btn-lg" %>
+    <% elsif current_user.participatable?(@event) %>
+      <% if @event.full? %>
+        <p class="event-action__note">満席のため補欠で申し込みます</p>
+      <% end %>
+      <%= button_to @event.full? ? "補欠で申し込む" : "参加する", event_participations_path(@event), class: "btn btn-primary btn-lg", form_class: "event-action__form" %>
+    <% elsif (participation = current_user.participations.find_by(event: @event)) %>
+      <p class="event-action__note">
+        <% if participation.waitlisted? %>
+          あなたは補欠の<%= @event.waitlist_position(current_user) %>番目です
+        <% else %>
+          参加予定です
+        <% end %>
+      </p>
+      <% cancel_target = participation.waitlisted? ? "補欠" : "参加" %>
+      <%= button_to "#{cancel_target}をキャンセルする", event_participation_path(@event, participation), method: :delete, class: "btn btn-outline-secondary", form_class: "event-action__form", form: { data: { turbo_confirm: "#{cancel_target}をキャンセルしてよろしいですか?" } } %>
+    <% end %>
+  </div>
+<% end %>
+
+<% unless @event.ended? %>
+  <div class="d-flex flex-wrap gap-2 mt-4">
+    <% unless @event.cancelled? %>
+      <%= link_to "Google カレンダーに追加", Event::Calendar.new(@event, url: event_url(@event)).google_url, class: "btn btn-outline-secondary", target: "_blank", rel: "noopener" %>
+    <% end %>
+    <%= link_to "その他のカレンダー (.ics)", event_path(@event, format: :ics), class: "btn btn-outline-secondary" %>
+  </div>
+<% end %>
+
+<% if @event.description.present? %>
+  <h2 class="section-heading">詳細</h2>
+  <%= markdown @event.description %>
+<% end %>
+
+<h2 class="section-heading">参加者リスト</h2>
 <% if @event.participants.present? %>
-  参加者リスト
-  <ul class="list-group">
+  <ul class="name-list">
     <% @event.participants.each do |participant| %>
-      <li class="list-group-item"><%= participant.name %></li>
+      <li><%= avatar_tag(participant) %><%= participant.name %></li>
     <% end %>
   </ul>
 <% else %>
-  参加者なし
+  <p class="text-body-secondary">参加者なし</p>
 <% end %>
 
-<% if @event.organizer?(current_user) %>
-  <div><%= link_to '編集', edit_event_path(@event) %></div>
-  <div><%= link_to 'イベント中止', event_cancellations_url(@event), data: { turbo_method: :post, turbo_confirm: "本当に中止にしてよろしいですか?" } %></div>
+<% if @event.waitlisters.present? %>
+  <h2 class="section-heading">補欠リスト</h2>
+  <ol class="name-list">
+    <% @event.waitlisters.each do |waitlister| %>
+      <li><%= avatar_tag(waitlister) %><%= waitlister.name %></li>
+    <% end %>
+  </ol>
 <% end %>
-<div><%= link_to 'トップへ戻る', root_path %></div>
+
+<% if @event.organized_by?(current_user) %>
+  <section class="organizer-actions" aria-labelledby="organizer-actions-heading">
+    <h2 id="organizer-actions-heading">主催者向けの操作</h2>
+    <div class="organizer-actions__links">
+      <% unless @event.cancelled? %>
+        <%= link_to "編集", edit_event_path(@event), class: "btn btn-outline-secondary" %>
+      <% end %>
+      <%= link_to "このイベントをもとに作成", new_event_path(source_id: @event.id), class: "btn btn-outline-secondary" %>
+    </div>
+    <% unless @event.cancelled? || @event.ended? %>
+      <%= form_with url: event_cancellations_path(@event), scope: :cancellation, class: "organizer-actions__danger", data: { turbo_confirm: "『#{@event.name}』を中止して参加者に知らせます。よろしいですか?" } do |f| %>
+        <h3>イベントを中止する</h3>
+        <p>中止すると参加者に知らせます。取り消せません。</p>
+        <%= f.label :reason, "中止理由（任意）", class: "form-label" %>
+        <%= f.text_field :reason, class: "form-control", maxlength: Event::Cancellation::REASON_LIMIT, aria: { describedby: "cancellation_reason_hint" } %>
+        <p class="form-hint mb-3" id="cancellation_reason_hint">参加者への DM と、この画面に載ります</p>
+        <%= f.submit "このイベントを中止する", class: "btn btn-outline-danger" %>
+      <% end %>
+    <% end %>
+  </section>
+<% end %>
+
+<p class="mt-5"><%= link_to "イベント一覧へ戻る", root_path, class: "back-link" %></p>

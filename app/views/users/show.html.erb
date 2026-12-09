@@ -1,1 +1,60 @@
+<% page_title "マイページ" %>
+<h1>マイページ</h1>
+
 <%= render(UserComponent.new(user: @user)) %>
+
+<section aria-labelledby="mypage-upcoming-heading">
+  <h2 id="mypage-upcoming-heading" class="section-heading">開催予定</h2>
+
+  <h3 class="subsection-heading">参加するイベント</h3>
+  <% if @participations.any? %>
+    <ul class="event-rows">
+      <% @participations.each do |participation| %>
+        <%= render "event_row", event: participation.event, waitlist_position: (@waitlist_positions[participation.event_id] if participation.waitlisted?) %>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="text-body-secondary">参加予定のイベントはありません。</p>
+    <%= link_to "イベント一覧から探す", root_path, class: "btn btn-outline-secondary" %>
+  <% end %>
+
+  <h3 class="subsection-heading">主催するイベント</h3>
+  <% if @organizing_events.any? %>
+    <ul class="event-rows">
+      <% @organizing_events.each do |event| %>
+        <%= render "event_row", event:, seats: true %>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="text-body-secondary">主催するイベントはありません。</p>
+    <%= link_to "イベントを作成", new_event_path, class: "btn btn-outline-secondary" %>
+  <% end %>
+</section>
+
+<section aria-labelledby="mypage-past-heading">
+  <h2 id="mypage-past-heading" class="section-heading">過去</h2>
+
+  <h3 class="subsection-heading">参加したイベント</h3>
+  <% if @attended_participations.any? %>
+    <ul class="event-rows">
+      <% @attended_participations.each do |participation| %>
+        <%= render "event_row", event: participation.event %>
+      <% end %>
+    </ul>
+    <%= render "more_past_events", count: @more_attended_count %>
+  <% else %>
+    <p class="text-body-secondary">参加したイベントはありません。</p>
+  <% end %>
+
+  <h3 class="subsection-heading">主催したイベント</h3>
+  <% if @organized_events.any? %>
+    <ul class="event-rows">
+      <% @organized_events.each do |event| %>
+        <%= render "event_row", event: %>
+      <% end %>
+    </ul>
+    <%= render "more_past_events", count: @more_organized_count %>
+  <% else %>
+    <p class="text-body-secondary">主催したイベントはありません。</p>
+  <% end %>
+</section>

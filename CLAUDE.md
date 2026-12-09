@@ -29,6 +29,11 @@ bundle exec rspec
 bundle exec rspec spec/path/to/test_spec.rb
 bundle exec rspec spec/path/to/test_spec.rb:line_number
 
+# Type check app/models (sig/ holds handwritten RBS, sig/rbs_rails/ is generated)
+bundle exec rbs collection install
+bundle exec steep check
+bin/rails rbs_rails:all  # regenerate after changing models, associations or routes
+
 # Run tests in Docker
 docker compose run --rm -e RAILS_ENV=test web bundle exec rspec
 ```
@@ -88,13 +93,13 @@ Test utilities:
 
 1. **CSS Compilation**: The project uses DartSass Rails. CSS is automatically compiled during tests and can be manually built with `bin/rails dartsass:build`.
 
-2. **Database**: Uses SQLite for development/test, Turso for production. Database configuration is standard Rails with `config/database.yml`.
+2. **Database**: SQLite everywhere. Production is `storage/production.sqlite3` on a Fly.io volume, migrated by `db:prepare` in `bin/docker-entrypoint` when the machine boots.
 
 3. **Environment Setup**: The `bin/setup` script handles all initial setup including dependencies, database creation, and migrations.
 
 4. **Docker Support**: Full Docker development environment is available. All commands can be run either locally or in Docker containers.
 
-5. **CI/CD**: Dependabot is configured for automated dependency updates. Check recent PRs for dependency update patterns.
+5. **CI/CD**: RunSpecs (rspec + rubocop + steep) runs on PRs and on main. Fly Deploy runs only after RunSpecs succeeds on main. Dependabot is configured for automated dependency updates.
 
 
 ## Key Directories
@@ -106,3 +111,13 @@ Test utilities:
 - `spec/`: All test files organized by type
 - `config/`: Rails configuration including routes, database, and environments
 - `db/`: Database migrations and schema
+## Release state
+
+This is `mitakarb/beerkeeper`, deployed to `beerkeeper.fly.dev`.
+
+**Release state: post-release** (real users). Only the owner edits this line.
+
+- Pre-release: migrations, authorization changes and deploys may be merged without asking, once CI is green and `beerkeeper-invariants-reviewer` has no blocking findings.
+- Post-release: production deploys, migrations, and secret changes need the owner's approval. Stop at the PR for any change that drops or rewrites data.
+
+The north star is the first milestone with open issues, in the order `discord` → `usability` (the `release` milestone is done). The autonomous loop is described in `.claude/skills/jisou/SKILL.md`.

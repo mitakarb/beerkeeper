@@ -1,24 +1,26 @@
-<h1>イベント一覧</h1>
+<% page_title "イベント一覧" %>
+<div class="page-heading">
+  <h1>イベント一覧</h1>
+  <%= link_to "イベントを作成", new_event_path, class: [ "btn", current_user ? "btn-primary" : "btn-outline-secondary" ] %>
+</div>
 
-<table class="table">
-  <thead>
-    <tr>
-      <th scope="col">#</th>
-      <th scope="col">イベント名</th>
-      <th scope="col">説明</th>
-    </tr>
-  </thead>
-  <tbody>
-    <% @events.each do |event| %>
-      <tr>
-        <th scope="row"><%= event.id %></th>
-        <td><%= link_to event.name, event %></td>
-        <td><%= event.description %></td>
-      </tr>
+<section aria-labelledby="upcoming-heading">
+  <h2 id="upcoming-heading" class="section-heading">開催予定</h2>
+  <% if @upcoming_events.any? %>
+    <%= render "list", events: @upcoming_events, participation_states: @participation_states, organizer_marks: true %>
+  <% else %>
+    <p class="text-body-secondary">開催予定のイベントはありません。</p>
+  <% end %>
+</section>
+
+<section aria-labelledby="past-heading">
+  <h2 id="past-heading" class="section-heading">過去のイベント</h2>
+  <% if @past_events.any? %>
+    <%= render "list", events: @past_events, participation_states: @participation_states %>
+    <% if @more_past_events %>
+      <%= link_to "過去のイベントをすべて見る", past_events_path, class: "more-link" %>
     <% end %>
-  </tbody>
-</table>
-
-<% if current_user %>
-  <%= link_to '新規作成', new_event_path, class: "btn btn-primary" %>
-<% end %>
+  <% else %>
+    <p class="text-body-secondary">過去のイベントはありません。</p>
+  <% end %>
+</section>

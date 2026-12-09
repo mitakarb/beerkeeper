@@ -42,3 +42,6 @@
 # Ignore key files for decrypting credentials and more.
 /config/credentials/*.key
 
+
+/spec/examples.txt
+/.gem_rbs_collection/

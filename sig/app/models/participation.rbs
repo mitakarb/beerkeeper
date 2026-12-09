@@ -1,0 +1,7 @@
+class Participation < ApplicationRecord
+  private
+
+  def promote_waitlisters: () -> void
+  def notify_application: () -> void
+  def notify_promotion: () -> void
+end

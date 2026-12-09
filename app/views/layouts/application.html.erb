@@ -1,8 +1,14 @@
 <!DOCTYPE html>
-<html>
+<html lang="ja">
   <head>
-    <title>Beerkeeper</title>
+    <title><%= document_title %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta property="og:site_name" content="<%= ApplicationHelper::SITE_NAME %>">
+    <% if content_for?(:og) %>
+      <%= yield :og %>
+    <% else %>
+      <meta property="og:title" content="<%= ApplicationHelper::SITE_NAME %>">
+    <% end %>
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
@@ -12,40 +18,39 @@
   </head>
 
   <body>
-    <header class="bg-light">
-      <nav class="navbar navbar-expand-lg">
-        <div class="container-xxl">
-          <%= link_to root_path, class: 'navbar-brand' do %>
-            <%= image_tag "logo.svg", width: '180' %>
-          <% end %>
-          <div id="navbarSupportedContent">
-            <ul class="navbar-nav d-flex gap-2 w-auto">
-              <% if current_user %>
-                <li class="nav-item">
-                  <%= link_to 'ログアウト', session_path(current_user), data: { turbo_method: :delete }, class: 'btn btn-outline-secondary w-100 text-nowrap' %>
-                </li>
-              <% else %>
-                <li class="nav-item">
-                  <%= link_to 'ログイン', login_path, class: 'btn btn-outline-secondary w-100 text-nowrap' %>
-                </li>
-                <li class="nav-item">
-                  <%= link_to 'サインアップ', signup_path, class: 'btn btn-primary w-100 text-nowrap' %>
-                </li>
-              <% end %>
+    <a class="skip-link" href="#main">本文へ移動</a>
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <%= link_to root_path, class: "site-header__logo" do %>
+          <%= image_tag "logo.svg", alt: "Beerkeeper イベント一覧へ", width: 160, height: 39 %>
+        <% end %>
+        <nav aria-label="メイン">
+          <ul class="site-nav">
+            <% if current_user %>
+              <li>
+                <%= link_to user_path, class: "btn btn-outline-secondary" do %>
+                  <%= avatar_tag(current_user) %>
+                  マイページ
+                <% end %>
               </li>
-            </ul>
-          </div>
-        </div>
-      </nav>
+              <li>
+                <%= link_to "ログアウト", session_path(current_user), data: { turbo_method: :delete }, class: "btn btn-outline-secondary" %>
+              </li>
+            <% elsif !current_page?(login_path) %>
+              <li>
+                <%= link_to "ログイン", login_path(return_to: (request.fullpath if request.get?)), class: "btn btn-outline-secondary" %>
+              </li>
+            <% end %>
+          </ul>
+        </nav>
+      </div>
     </header>
 
-    <div class="container">
-      <main class="py-5">
-        <% flash.each do |message_type, message| %>
-          <%= render(AlertComponent.new(message_type: message_type, message: message) ) %>
-        <% end %>
-        <%= yield %>
-      </main>
-    </div>
+    <main id="main" class="container site-main" tabindex="-1">
+      <% flash.each do |message_type, message| %>
+        <%= render(AlertComponent.new(message_type: message_type, message: message)) %>
+      <% end %>
+      <%= yield %>
+    </main>
   </body>
 </html>

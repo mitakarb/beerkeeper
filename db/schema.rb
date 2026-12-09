@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2025_12_11_121503) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_15_000000) do
   create_table "event_cancellations", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "event_id", null: false
@@ -28,6 +28,7 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_11_121503) do
     t.integer "max_size"
     t.string "name", null: false
     t.integer "organizer_id", null: false
+    t.text "participant_notice"
     t.datetime "start_at", precision: nil
     t.datetime "updated_at", null: false
     t.index ["organizer_id"], name: "index_events_on_organizer_id"
@@ -38,17 +39,19 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_11_121503) do
     t.integer "event_id", null: false
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
+    t.boolean "waitlisted", default: false, null: false
+    t.index ["event_id", "user_id"], name: "index_participations_on_event_id_and_user_id", unique: true
     t.index ["event_id"], name: "index_participations_on_event_id"
     t.index ["user_id"], name: "index_participations_on_user_id"
   end
 
   create_table "users", force: :cascade do |t|
     t.datetime "created_at", null: false
-    t.string "email", null: false
     t.string "name"
-    t.string "password_digest", null: false
     t.datetime "updated_at", null: false
-    t.index ["email"], name: "index_users_on_email", unique: true
+    t.string "discord_user_id", null: false
+    t.string "discord_avatar"
+    t.index ["discord_user_id"], name: "index_users_on_discord_user_id", unique: true
   end
 
   add_foreign_key "event_cancellations", "events"

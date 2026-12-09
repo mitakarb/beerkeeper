@@ -1,6 +1,3 @@
-<h1>編集</h1>
-
+<% page_title "#{@event.name_in_database}を編集" %>
+<h1><%= @event.name_in_database %>を編集</h1>
 <%= render 'form' %>
-
-<div><%= link_to 'トップへ戻る', root_path %></div>
-

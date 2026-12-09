@@ -15,6 +15,7 @@ console_command = '/rails/bin/rails console'
 [env]
   RAILS_LOG_TO_STDOUT = 'true'
   RAILS_SERVE_STATIC_FILES = 'true'
+  SOLID_QUEUE_IN_PUMA = 'true'
 
 [[mounts]]
   source = 'data'
@@ -23,12 +24,12 @@ console_command = '/rails/bin/rails console'
 [http_service]
   internal_port = 3000
   force_https = true
-  auto_stop_machines = 'stop'
+  auto_stop_machines = 'suspend'
   auto_start_machines = true
   min_machines_running = 0
   processes = ['app']
 
 [[vm]]
-  memory = '256mb'
+  memory = '512mb'
   cpus = 1
-  memory_mb = 256
+  memory_mb = 512
