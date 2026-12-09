@@ -16,7 +16,7 @@ gem "puma", "~> 8.0"
 gem "rails-i18n"
 gem "redis", "~> 6.0"
 gem "solid_queue", "~> 1.7"
-gem "sqlite3", "~> 2.9"
+gem "sqlite3", "~> 2.10"
 gem "stimulus-rails"
 gem "turbo-rails"
 gem "tzinfo-data", platforms: %i[ windows jruby ]
