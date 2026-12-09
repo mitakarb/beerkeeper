@@ -5,7 +5,7 @@ description: beerkeeper の PdM 業務を行うときに使う。曖昧な issue
 
 # beerkeeper AI PdM
 
-beerkeeper は mitaka.rb（Ruby コミュニティ）のイベント運営アプリ。このリポジトリは `dlwr/beerkeeper`（フォーク）で、`gh` には必ず `-R dlwr/beerkeeper` を付ける。北極星は jisou スキルに書いた順のマイルストーン（`discord` → `usability`）のうち、open な issue が残っている最初のもの。本番は main の CI が通ると Fly にデプロイされる（app は `fly.toml` の `beerkeeper-dlwr`。シークレットは Fly 側にだけ置く）。
+beerkeeper は mitaka.rb（Ruby コミュニティ）のイベント運営アプリ。このリポジトリは `mitakarb/beerkeeper` で、`gh` には必ず `-R mitakarb/beerkeeper` を付ける。北極星は jisou スキルに書いた順のマイルストーン（`discord` → `usability`）のうち、open な issue が残っている最初のもの。本番は main の CI が通ると Fly にデプロイされる（app は `fly.toml` の `beerkeeper`。シークレットは Fly 側にだけ置く）。
 
 ## 価値基準（全モード共通）
 

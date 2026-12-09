@@ -111,11 +111,11 @@ Test utilities:
 - `spec/`: All test files organized by type
 - `config/`: Rails configuration including routes, database, and environments
 - `db/`: Database migrations and schema
-## Fork and release state
+## Release state
 
-This is `dlwr/beerkeeper`, a fork of `mitakarb/beerkeeper` developed independently. Do not open PRs, issues or comments on upstream, and do not reference upstream issues with links (write them in backticks) so nothing shows up in upstream timelines.
+This is `mitakarb/beerkeeper`, deployed to `beerkeeper.fly.dev`.
 
-**Release state: pre-release** (no real users yet). Only the owner edits this line.
+**Release state: post-release** (real users). Only the owner edits this line.
 
 - Pre-release: migrations, authorization changes and deploys may be merged without asking, once CI is green and `beerkeeper-invariants-reviewer` has no blocking findings.
 - Post-release: production deploys, migrations, and secret changes need the owner's approval. Stop at the PR for any change that drops or rewrites data.
